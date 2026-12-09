@@ -297,7 +297,10 @@
         </div>
 
         <div class="steel-card rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-sm font-bold text-white">Резервная копия (JSON)</h3>
+          <h3 class="text-sm font-bold text-white">Инструменты и резервная копия</h3>
+          <button id="autofix-grades-btn" type="button" class="w-full h-10 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 text-xs font-bold text-amber-300">
+            Авто-обновить марки бетона во всех заявках
+          </button>
           <div class="grid grid-cols-2 gap-2">
             <button id="backup-json-btn" type="button" class="h-10 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200">
               Скачать файл
@@ -388,6 +391,18 @@
           <div>
             <label for="form-grade" class="block text-xs font-semibold text-slate-400 mb-1">Марка бетона</label>
             <input id="form-grade" type="text" placeholder="М200" class="w-full h-11 px-3 rounded-xl border border-white/10 bg-black/40 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div class="col-span-2">
+            <div id="grade-quick-chips" class="flex flex-wrap gap-1.5">
+              <button type="button" data-grade="М100" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М100</button>
+              <button type="button" data-grade="М150" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М150</button>
+              <button type="button" data-grade="М200" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М200</button>
+              <button type="button" data-grade="М250" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М250</button>
+              <button type="button" data-grade="М300" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М300</button>
+              <button type="button" data-grade="М350" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М350</button>
+              <button type="button" data-grade="М400" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М400</button>
+              <button type="button" data-grade="М450" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М450</button>
+            </div>
           </div>
           <div>
             <label for="form-contact" class="block text-xs font-semibold text-slate-400 mb-1">Водитель / Контакт</label>
@@ -576,6 +591,7 @@
             state.orders = data;
             state.isDemoActive = data.some(o => o.isDemo);
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders)); } catch (e) {}
+            autoFixExistingOrders(false);
             renderAll();
             updateCloudUI(`Загружено из облака: ${data.length} заявок`, true);
             if (!silent) showToast(`Загружено из облака: ${data.length}`, 'success');
@@ -599,6 +615,45 @@
           showToast('Не удалось сохранить в память браузера', 'error');
         }
         if (getCloudUrl()) pushToCloud();
+      }
+
+      function autoFixExistingOrders(manual = false) {
+        let updatedCount = 0;
+        state.orders = state.orders.map(o => {
+          if (o.grade && String(o.grade).trim() !== '') return o;
+          // Try extracting grade from destination, note, or rawText
+          const dRes = extractGrades(o.destination || '');
+          const nRes = extractGrades(o.note || '');
+          const rRes = extractGrades(o.rawText || '');
+          const foundGrade = dRes.grade || nRes.grade || rRes.grade;
+          if (!foundGrade) return o;
+
+          updatedCount++;
+          const cleanDest = cleanEmojis(dRes.working)
+            .replace(/^[,\.\-–:\s]+|[,\.\-–:\s]+$/g, '')
+            .replace(/\s*,\s*,+/g, ', ')
+            .trim() || o.destination;
+          const cleanNote = cleanEmojis(nRes.working)
+            .replace(/^[,\.\-–:\s]+|[,\.\-–:\s]+$/g, '')
+            .replace(/\s*,\s*,+/g, ', ')
+            .trim();
+
+          return {
+            ...o,
+            grade: foundGrade,
+            destination: cleanDest,
+            note: cleanNote
+          };
+        });
+
+        if (updatedCount > 0) {
+          saveOrders();
+          renderAll();
+          if (manual) showToast(`Обновлено марок бетона: ${updatedCount}`, 'success');
+        } else if (manual) {
+          showToast('Все доступные марки уже заполнены', 'info');
+        }
+        return updatedCount;
       }
 
       function loadOrders() {
@@ -689,8 +744,34 @@
       }
 
       // --- Smart WhatsApp Parser ---
+      function cleanEmojis(str) {
+        return String(str || '').replace(/[‼️❗❗️]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      }
+
+      function extractGrades(text) {
+        const grades = [];
+        let working = text;
+        // Match Cyrillic/Latin M/B grades without relying on ASCII \b
+        const gradeRe = /(^|[^А-Яа-яЁёA-Za-z0-9])([МM]\s*-?\s*\d{2,3}|[ВB]\s*-?\s*\d{1,2}(?:[.,]\d)?)(?=$|[^А-Яа-яЁёA-Za-z0-9])/gi;
+        working = working.replace(gradeRe, (m, pre, g) => {
+          grades.push(g.replace(/\s+/g, '').toUpperCase().replace('M', 'М').replace('B', 'В'));
+          return pre + ' ';
+        });
+        const specRe = /(^|[^А-Яа-яЁёA-Za-z0-9])(П\s*[1-5]|W\s*\d{1,2}|F\s*\d{2,3})(?=$|[^А-Яа-яЁёA-Za-z0-9])/gi;
+        working = working.replace(specRe, (m, pre, sp) => {
+          grades.push(sp.replace(/\s+/g, '').toUpperCase());
+          return pre + ' ';
+        });
+        return { grade: grades.join(' '), working };
+      }
+
+      function isNoiseLine(line) {
+        const clean = cleanEmojis(line).toLowerCase().replace(/[:.!?,\-–]+$/g, '').trim();
+        return /^(?:грузимся|поехали|начинаем|доброе утро|салам|заявка|заявки|отгрузка|отгрузки)$/.test(clean);
+      }
+
       function parseSingleWhatsAppOrder(raw, fallbackDate) {
-        let text = (raw || '').trim();
+        let text = cleanEmojis(raw || '');
         let waHeaderTime = '';
         let waHeaderDate = '';
         let waSender = '';
@@ -719,7 +800,7 @@
           orderNumber = numPrefix[1];
           working = working.slice(numPrefix[0].length);
         } else {
-          const explicitNum = working.match(/(?:№|заявка\s*№?)\s*(\d{1,5})\b/i);
+          const explicitNum = working.match(/(?:№|заявка\s*№?)\s*(\d{1,5})(?=$|[^0-9])/i);
           if (explicitNum) {
             orderNumber = explicitNum[1];
             working = working.replace(explicitNum[0], ' ');
@@ -727,18 +808,18 @@
         }
 
         let date = fallbackDate || todayISO;
-        if (/\bсегодня\b/i.test(working)) {
+        if (/(^|\s)сегодня(?=\s|$)/i.test(working)) {
           date = todayISO;
-          working = working.replace(/\bсегодня\b/i, ' ');
-        } else if (/\bпослезавтра\b/i.test(working)) {
+          working = working.replace(/(^|\s)сегодня(?=\s|$)/i, ' ');
+        } else if (/(^|\s)послезавтра(?=\s|$)/i.test(working)) {
           date = addDaysISO(todayISO, 2);
-          working = working.replace(/\bпослезавтра\b/i, ' ');
-        } else if (/\bзавтра\b/i.test(working)) {
+          working = working.replace(/(^|\s)послезавтра(?=\s|$)/i, ' ');
+        } else if (/(^|\s)завтра(?=\s|$)/i.test(working)) {
           date = addDaysISO(todayISO, 1);
-          working = working.replace(/\bзавтра\b/i, ' ');
+          working = working.replace(/(^|\s)завтра(?=\s|$)/i, ' ');
         } else {
-          const isoMatch = working.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
-          const dmyMatch = working.match(/\b(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\b/);
+          const isoMatch = working.match(/(\d{4})-(\d{2})-(\d{2})/);
+          const dmyMatch = working.match(/(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/);
           if (isoMatch) {
             date = isoMatch[0];
             working = working.replace(isoMatch[0], ' ');
@@ -764,18 +845,12 @@
         }
 
         let time = '';
-        const timeMatch = working.match(/(?:в|к|на|время[:\s]*)?\b([01]?\d|2[0-3]):([0-5]\d)\b/i);
+        const timeMatch = working.match(/(?:в|к|на|время[:\s]*)?([01]?\d|2[0-3]):([0-5]\d)(?=$|[^0-9])/i);
         if (timeMatch) {
           time = `${String(timeMatch[1]).padStart(2, '0')}:${timeMatch[2]}`;
           working = working.replace(timeMatch[0], ' ');
-        } else {
-          const hourMatch = working.match(/(?:в|к|на)\s+(\d{1,2})\s*(?:ч|час|часов)\b/i);
-          if (hourMatch && Number(hourMatch[1]) <= 23) {
-            time = `${String(hourMatch[1]).padStart(2, '0')}:00`;
-            working = working.replace(hourMatch[0], ' ');
-          } else if (waHeaderTime) {
-            time = waHeaderTime;
-          }
+        } else if (waHeaderTime) {
+          time = waHeaderTime;
         }
 
         let volume = '';
@@ -784,28 +859,16 @@
           volume = volMatch[1].replace(',', '.');
           working = working.replace(volMatch[0], ' ');
         } else {
-          const vLabel = working.match(/(?:об[ъь]?[её]м|кол-?во|v)[:=\s]+(\d+(?:[.,]\d+)?)\b/i);
+          const vLabel = working.match(/(?:об[ъь]?[её]м|кол-?во|v)[:=\s]+(\d+(?:[.,]\d+)?)/i);
           if (vLabel) {
             volume = vLabel[1].replace(',', '.');
             working = working.replace(vLabel[0], ' ');
           }
         }
 
-        const gradeParts = [];
-        const gradeRegex = /\b([МM]\s*-?\s*\d{2,3}|[ВB]\s*-?\s*\d{1,2}(?:[.,]\d)?)\b/gi;
-        let gm;
-        while ((gm = gradeRegex.exec(working)) !== null) {
-          gradeParts.push(gm[0].replace(/\s+/g, '').toUpperCase().replace('M', 'М').replace('B', 'В'));
-        }
-        working = working.replace(gradeRegex, ' ');
-
-        const specRegex = /\b(П\s*[1-5]|W\s*\d{1,2}|F\s*\d{2,3})\b/gi;
-        let sm;
-        while ((sm = specRegex.exec(working)) !== null) {
-          gradeParts.push(sm[0].replace(/\s+/g, '').toUpperCase());
-        }
-        working = working.replace(specRegex, ' ');
-        const grade = gradeParts.join(' ');
+        const gRes = extractGrades(working);
+        const grade = gRes.grade;
+        working = gRes.working;
 
         let phone = '';
         const phoneMatch = working.match(/(?:\+7|8)\s*\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/);
@@ -822,6 +885,7 @@
         const remainingLines = [];
 
         for (const line of lines) {
+          if (isNoiseLine(line)) continue;
           const addrLabel = line.match(/^(?:адрес|куда|объект|доставка|локация)[:\s-]+(.+)$/i);
           if (addrLabel) {
             destination = destination ? `${destination}, ${addrLabel[1].trim()}` : addrLabel[1].trim();
@@ -841,22 +905,26 @@
         }
 
         let leftover = remainingLines.join(', ')
-          .replace(/^[,.\-–:\s]+|[,.\-–:\s]+$/g, '')
+          .replace(/^[,\.\-–:\s]+|[,\.\-–:\s]+$/g, '')
+          .replace(/\s*,\s*,+/g, ', ')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+
+        // Extract standalone note words (НАСОС, лоток, бетононасос, оплата, etc.) anywhere in leftover
+        const noteWordRe = /(^|[^А-Яа-яЁёA-Za-z0-9])(бетононасос|насос|лоток\s*\d*\s*м?|нал(?:ичные)?|безнал|миксер)(?=$|[^А-Яа-яЁёA-Za-z0-9])/gi;
+        leftover = leftover.replace(noteWordRe, (m, pre, kw) => {
+          notes.push(kw.trim());
+          return pre + ' ';
+        });
+
+        leftover = leftover
+          .replace(/^[,\.\-–:\s]+|[,\.\-–:\s]+$/g, '')
           .replace(/\s*,\s*,+/g, ', ')
           .replace(/\s{2,}/g, ' ')
           .trim();
 
         if (!destination && leftover) {
-          const chunks = leftover.split(',').map(c => c.trim()).filter(Boolean);
-          const addrChunks = [];
-          for (const chunk of chunks) {
-            if (/^(?:бетононасос|насос|нужен\s+насос|нужен\s+лоток|лоток|нал|безнал|оплата|миксер)/i.test(chunk)) {
-              notes.push(chunk);
-            } else {
-              addrChunks.push(chunk);
-            }
-          }
-          destination = addrChunks.join(', ').trim();
+          destination = leftover;
         } else if (leftover && leftover.length > 1) {
           notes.push(leftover);
         }
@@ -865,11 +933,11 @@
           orderNumber,
           date,
           time,
-          destination: (destination || text.slice(0, 80)).replace(/[‼️❗]+/g, '').trim(),
+          destination: cleanEmojis(destination),
           volume: volume ? parseFloat(volume) : '',
           grade,
           contact: [phone, contactName].filter(Boolean).join(' · '),
-          note: notes.join(', ').replace(/[‼️❗]+/g, '').trim(),
+          note: Array.from(new Set(notes.map(n => cleanEmojis(n)).filter(Boolean))).join(', '),
           rawText: raw.trim()
         };
       }
@@ -879,7 +947,7 @@
       }
 
       function parseListItemLine(line, headerCtx) {
-        let t = line.trim();
+        let t = cleanEmojis(line);
         let orderNumber = '';
         const numMatch = t.match(/^(\d+)[.)]\s*(.+)$/);
         if (numMatch) {
@@ -897,24 +965,30 @@
         }
 
         let time = headerCtx.time || '';
-        const timeMatch = t.match(/(?:в|к|на)?\b([01]?\d|2[0-3]):([0-5]\d)\b/i);
+        const timeMatch = t.match(/(?:в|к|на)?\s*([01]?\d|2[0-3]):([0-5]\d)(?=$|[^0-9])/i);
         if (timeMatch) {
           time = `${String(timeMatch[1]).padStart(2, '0')}:${timeMatch[2]}`;
           t = t.replace(timeMatch[0], ' ');
         }
 
-        let grade = headerCtx.grade || '';
-        const gradeMatch = t.match(/\b([МM]\s*-?\s*\d{2,3}|[ВB]\s*-?\s*\d{1,2}(?:[.,]\d)?)\b/i);
-        if (gradeMatch) {
-          grade = gradeMatch[0].replace(/\s+/g, '').toUpperCase().replace('M', 'М').replace('B', 'В');
-          t = t.replace(gradeMatch[0], ' ');
-        }
+        const gRes = extractGrades(t);
+        const grade = gRes.grade || headerCtx.grade || '';
+        t = gRes.working;
 
         let phone = '';
         const phoneMatch = t.match(/(?:\+7|8)\s*\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/);
         if (phoneMatch) {
           phone = phoneMatch[0].trim();
           t = t.replace(phoneMatch[0], ' ');
+        }
+
+        // If volume wasn't explicitly marked with м3/куб, check for trailing number (e.g. "Алексей 5,5")
+        if (!volume) {
+          const trailingNum = t.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s*$/);
+          if (trailingNum) {
+            volume = trailingNum[1].replace(',', '.');
+            t = t.slice(0, trailingNum.index).trim();
+          }
         }
 
         const driverName = t.replace(/^[,.: \-–]+|[,.: \-–]+$/g, '').replace(/\s{2,}/g, ' ').trim();
@@ -924,56 +998,83 @@
           orderNumber,
           date: headerCtx.date,
           time,
-          destination: headerCtx.destination,
+          destination: headerCtx.destination || 'Доставка бетона',
           volume: volume ? parseFloat(volume) : (headerCtx.volume || ''),
           grade,
           contact,
           note: headerCtx.note || '',
-          rawText: `${headerCtx.destination} | ${line.trim()}`
+          rawText: `${headerCtx.destination || ''} | ${line.trim()}`
         };
+      }
+
+      function isModifierOnlyHeader(parsedHeader, prevCtx) {
+        if (!prevCtx || !prevCtx.destination) return false;
+        const dest = (parsedHeader.destination || '').trim();
+        if (!dest) return true;
+        // Short modifier like "лестница", "плита", "фундамент", "подушка", "армопояс" without address markers
+        const words = dest.split(/\s+/).filter(Boolean);
+        const hasAddressMarker = /(?:,|ул\.|улица|пр\.|проспект|мкр|жк|школа|дом|сад|пос\.|село|кп|паркинг|объект)/i.test(dest);
+        if (!hasAddressMarker && words.length <= 2 && (parsedHeader.grade || parsedHeader.note)) {
+          return true;
+        }
+        return false;
       }
 
       function parseWhatsAppBatch(raw, fallbackDate) {
         const text = (raw || '').trim();
         if (!text) return [];
-        const blocks = text.split(/\n\s*\n+|\n\s*[-=]{3,}\s*\n/).map(b => b.trim()).filter(Boolean);
+        // Split only on explicit horizontal dividers (--- or ===)
+        const sections = text.split(/\n\s*[-=]{3,}\s*\n/).map(b => b.trim()).filter(Boolean);
         const results = [];
 
-        for (const block of blocks) {
-          const lines = block.split(/\n+/).map(l => l.trim()).filter(Boolean);
+        for (const section of sections) {
+          const lines = section.split(/\n+/).map(l => l.trim()).filter(l => l && !isNoiseLine(l));
           const hasListItems = lines.some(l => isListItemLine(l));
 
           if (!hasListItems) {
-            results.push(parseSingleWhatsAppOrder(block, fallbackDate));
+            // Split by blank lines if there are no list items (multiple separate 1-line orders)
+            const subBlocks = section.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+            for (const sb of subBlocks) {
+              const cleanedLines = sb.split(/\n+/).filter(l => !isNoiseLine(l)).join('\n').trim();
+              if (cleanedLines) results.push(parseSingleWhatsAppOrder(cleanedLines, fallbackDate));
+            }
             continue;
           }
 
-          let currentHeaderLines = [];
-          let currentCtx = null;
+          let headerBuffer = [];
+          let activeCtx = null;
 
           for (const line of lines) {
             if (isListItemLine(line)) {
-              if (!currentCtx) {
-                if (currentHeaderLines.length > 0) {
-                  currentCtx = parseSingleWhatsAppOrder(currentHeaderLines.join('\n'), fallbackDate);
-                  currentCtx.destination = (currentCtx.destination || '').replace(/[‼️❗]+/g, '').trim();
-                  currentCtx.note = (currentCtx.note || '').replace(/[‼️❗]+/g, '').trim();
+              if (headerBuffer.length > 0) {
+                const parsedHeader = parseSingleWhatsAppOrder(headerBuffer.join('\n'), fallbackDate);
+                if (isModifierOnlyHeader(parsedHeader, activeCtx)) {
+                  const extraNote = [parsedHeader.note, parsedHeader.destination].filter(Boolean).join(', ');
+                  const mergedNote = Array.from(new Set(
+                    [activeCtx.note, extraNote].filter(Boolean).join(', ').split(/,\s*/).filter(Boolean)
+                  )).join(', ');
+                  activeCtx = {
+                    ...activeCtx,
+                    grade: parsedHeader.grade || activeCtx.grade,
+                    date: parsedHeader.date || activeCtx.date,
+                    time: parsedHeader.time || activeCtx.time,
+                    note: mergedNote
+                  };
                 } else {
-                  currentCtx = { date: fallbackDate || todayISO, time: '', destination: 'Доставка бетона', volume: '', grade: '', contact: '', note: '' };
+                  activeCtx = parsedHeader;
                 }
+                headerBuffer = [];
+              } else if (!activeCtx) {
+                activeCtx = { date: fallbackDate || todayISO, time: '', destination: 'Доставка бетона', volume: '', grade: '', contact: '', note: '' };
               }
-              results.push(parseListItemLine(line, currentCtx));
+              results.push(parseListItemLine(line, activeCtx));
             } else {
-              if (currentCtx) {
-                currentCtx = null;
-                currentHeaderLines = [];
-              }
-              currentHeaderLines.push(line);
+              headerBuffer.push(line);
             }
           }
 
-          if (!currentCtx && currentHeaderLines.length > 0) {
-            results.push(parseSingleWhatsAppOrder(currentHeaderLines.join('\n'), fallbackDate));
+          if (headerBuffer.length > 0) {
+            results.push(parseSingleWhatsAppOrder(headerBuffer.join('\n'), fallbackDate));
           }
         }
         return results;
@@ -1214,10 +1315,13 @@
       }
 
       // --- Search & Filter ---
+      const STANDARD_GRADES = ['М100', 'М150', 'М200', 'М250', 'М300', 'М350', 'М400', 'М450'];
+
       function renderGradeFilterOptions() {
         const select = document.getElementById('search-grade');
         const current = select.value;
-        const grades = Array.from(new Set(state.orders.map(o => (o.grade || '').trim()).filter(Boolean))).sort();
+        const fromOrders = state.orders.map(o => (o.grade || '').trim()).filter(Boolean);
+        const grades = Array.from(new Set([...STANDARD_GRADES, ...fromOrders]));
         select.innerHTML = '<option value="">Все марки бетона</option>';
         for (const g of grades) {
           const opt = document.createElement('option');
@@ -1753,6 +1857,12 @@
           }
         });
 
+        document.getElementById('grade-quick-chips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-grade]');
+          if (!btn) return;
+          document.getElementById('form-grade').value = btn.dataset.grade;
+        });
+
         document.getElementById('close-modal-btn').addEventListener('click', closeOrderModal);
         document.getElementById('cancel-modal-btn').addEventListener('click', closeOrderModal);
 
@@ -1937,6 +2047,8 @@
           if (typeof fn === 'function') fn();
         });
 
+        document.getElementById('autofix-grades-btn').addEventListener('click', () => autoFixExistingOrders(true));
+
         document.getElementById('backup-json-btn').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(state.orders, null, 2)], { type: 'application/json' });
           downloadBlob(blob, `beton_backup_${todayISO}.json`);
@@ -1985,6 +2097,7 @@
       }
 
       loadOrders();
+      autoFixExistingOrders(false);
       bindEvents();
       renderAll();
       if (getCloudUrl()) {
