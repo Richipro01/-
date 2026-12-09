@@ -10,7 +10,6 @@
   <title>Заявки — Учёт отгрузок бетона</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -258,6 +257,9 @@
             <button data-export="all" type="button" class="w-full h-12 px-4 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-sm font-bold flex items-center justify-between">
               <span>Все заявки за всё время</span>
               <span id="export-all-count" class="text-xs text-amber-200"></span>
+            </button>
+            <button id="export-csv-btn" type="button" class="w-full h-10 px-4 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span>Скачать таблицей CSV (открывается везде)</span>
             </button>
           </div>
         </div>
@@ -1283,12 +1285,183 @@
         document.getElementById('export-all-count').textContent = `${aCount} шт.`;
       }
 
-      // --- Excel Export ---
-      function exportToExcel(scope) {
+      // --- Excel Export (Pure JS OOXML .xlsx + CSV) ---
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+        if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipStore(entries) {
+        const enc = new TextEncoder();
+        const fileParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = enc.encode(entry.name);
+          const dataBytes = typeof entry.data === 'string' ? enc.encode(entry.data) : entry.data;
+          const crc = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          const local = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(local.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true); // UTF-8 flag
+          lv.setUint16(8, 0, true);      // Store
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          local.set(nameBytes, 30);
+
+          fileParts.push(local, dataBytes);
+
+          const central = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(central.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          central.set(nameBytes, 46);
+
+          centralParts.push(central);
+          offset += local.length + size;
+        }
+
+        const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...fileParts, ...centralParts, eocd], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+      }
+
+      function colName(idx) {
+        let s = '';
+        let n = idx + 1;
+        while (n > 0) {
+          const r = (n - 1) % 26;
+          s = String.fromCharCode(65 + r) + s;
+          n = Math.floor((n - 1) / 26);
+        }
+        return s;
+      }
+
+      function escXml(v) {
+        return String(v === undefined || v === null ? '' : v)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function buildXlsxBlob(rowsMatrix) {
+        const widths = [8, 12, 13, 8, 36, 14, 13, 24, 24];
+        const colsXml = '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+
+        let sheetRowsXml = '';
+        rowsMatrix.forEach((row, rIdx) => {
+          const rNum = rIdx + 1;
+          let cellsXml = '';
+          row.forEach((val, cIdx) => {
+            const ref = `${colName(cIdx)}${rNum}`;
+            if (typeof val === 'number' && !Number.isNaN(val)) {
+              cellsXml += `<c r="${ref}"><v>${val}</v></c>`;
+            } else {
+              cellsXml += `<c r="${ref}" t="inlineStr"><is><t>${escXml(val)}</t></is></c>`;
+            }
+          });
+          sheetRowsXml += `<row r="${rNum}">${cellsXml}</row>`;
+        });
+
+        const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`;
+
+        const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+        const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Заявки" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`;
+
+        const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>`;
+
+        const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  ${colsXml}
+  <sheetData>${sheetRowsXml}</sheetData>
+</worksheet>`;
+
+        return buildZipStore([
+          { name: '[Content_Types].xml', data: contentTypes },
+          { name: '_rels/.rels', data: rels },
+          { name: 'xl/workbook.xml', data: workbook },
+          { name: 'xl/_rels/workbook.xml.rels', data: wbRels },
+          { name: 'xl/worksheets/sheet1.xml', data: sheet1 }
+        ]);
+      }
+
+      function getExportItems(scope) {
         const [y, m] = state.selectedDate.split('-').map(Number);
         let items = [];
         let filenameBase = 'beton_zayavki';
-
         if (scope === 'month') {
           items = getMonthOrders(y, m - 1);
           filenameBase = `beton_${y}-${String(m).padStart(2, '0')}`;
@@ -1302,86 +1475,84 @@
           items = [...state.orders];
           filenameBase = `beton_vse_${todayISO}`;
         }
+        items.sort((a, b) => a.date.localeCompare(b.date) || (Number(a.orderNumber) || 999999) - (Number(b.orderNumber) || 999999));
+        return { items, filenameBase };
+      }
 
+      async function saveOrShareFile(blob, filename) {
+        try {
+          if (navigator.share && navigator.canShare) {
+            const file = new File([blob], filename, { type: blob.type });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: filename });
+              return;
+            }
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        downloadBlob(blob, filename);
+      }
+
+      function exportToExcel(scope) {
+        const { items, filenameBase } = getExportItems(scope);
         if (items.length === 0) {
           showToast('Нет заявок для скачивания в выбранном периоде', 'error');
           return;
         }
-
-        items.sort((a, b) => a.date.localeCompare(b.date) || (Number(a.orderNumber) || 999999) - (Number(b.orderNumber) || 999999));
         const totalVol = items.reduce((s, o) => s + (Number(o.volume) || 0), 0);
+        const matrix = [
+          ['№ п/п', '№ заявки', 'Дата', 'Время', 'Куда возился (Объект / Адрес)', 'Марка бетона', 'Объём (м³)', 'Водитель / Контакт', 'Примечание']
+        ];
+        items.forEach((o, idx) => {
+          matrix.push([
+            idx + 1,
+            o.orderNumber || '',
+            formatShortRU(o.date),
+            o.time || '',
+            o.destination || '',
+            o.grade || '',
+            Number(o.volume) || 0,
+            o.contact || '',
+            o.note || ''
+          ]);
+        });
+        matrix.push(['', '', 'ИТОГО:', '', `Заявок: ${items.length}`, '', Number(totalVol.toFixed(2)), '', '']);
 
-        if (window.XLSX && window.XLSX.utils) {
-          const rows = items.map((o, idx) => ({
-            '№ п/п': idx + 1,
-            '№ заявки': o.orderNumber || '',
-            'Дата': formatShortRU(o.date),
-            'Время': o.time || '',
-            'Куда возился (Объект / Адрес)': o.destination || '',
-            'Марка бетона': o.grade || '',
-            'Объём (м³)': Number(o.volume) || 0,
-            'Водитель / Контакт': o.contact || '',
-            'Примечание': o.note || ''
-          }));
+        const blob = buildXlsxBlob(matrix);
+        saveOrShareFile(blob, `${filenameBase}.xlsx`);
+        showToast(`Файл ${filenameBase}.xlsx готов`, 'success');
+      }
 
-          rows.push({
-            '№ п/п': '',
-            '№ заявки': '',
-            'Дата': 'ИТОГО:',
-            'Время': '',
-            'Куда возился (Объект / Адрес)': `Заявок: ${items.length}`,
-            'Марка бетона': '',
-            'Объём (м³)': Number(totalVol.toFixed(2)),
-            'Водитель / Контакт': '',
-            'Примечание': ''
-          });
-
-          const ws = window.XLSX.utils.json_to_sheet(rows);
-          ws['!cols'] = [
-            { wch: 7 }, { wch: 11 }, { wch: 12 }, { wch: 8 },
-            { wch: 36 }, { wch: 14 }, { wch: 13 }, { wch: 24 }, { wch: 24 }
-          ];
-          const wb = window.XLSX.utils.book_new();
-          window.XLSX.utils.book_append_sheet(wb, ws, 'Заявки на бетон');
-          window.XLSX.writeFile(wb, `${filenameBase}.xlsx`);
-          showToast(`Файл ${filenameBase}.xlsx скачан`, 'success');
+      function exportToCsv() {
+        const { items, filenameBase } = getExportItems('all');
+        if (items.length === 0) {
+          showToast('Нет заявок для скачивания', 'error');
           return;
         }
-
-        const escXml = (s) => String(s || '')
-          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-        const headers = ['№ п/п', '№ заявки', 'Дата', 'Время', 'Куда возился', 'Марка', 'Объём (м³)', 'Водитель / Контакт', 'Примечание'];
-        let xmlRows = '<Row>' + headers.map(h => `<Cell><Data ss:Type="String">${escXml(h)}</Data></Cell>`).join('') + '</Row>';
-        items.forEach((o, i) => {
-          xmlRows += `<Row>
-            <Cell><Data ss:Type="Number">${i + 1}</Data></Cell>
-            <Cell><Data ss:Type="String">${escXml(o.orderNumber)}</Data></Cell>
-            <Cell><Data ss:Type="String">${escXml(formatShortRU(o.date))}</Data></Cell>
-            <Cell><Data ss:Type="String">${escXml(o.time)}</Data></Cell>
-            <Cell><Data ss:Type="String">${escXml(o.destination)}</Data></Cell>
-            <Cell><Data ss:Type="String">${escXml(o.grade)}</Data></Cell>
-            <Cell><Data ss:Type="Number">${Number(o.volume) || 0}</Data></Cell>
-            <Cell><Data ss:Type="String">${escXml(o.contact)}</Data></Cell>
-            <Cell><Data ss:Type="String">${escXml(o.note)}</Data></Cell>
-          </Row>`;
+        const totalVol = items.reduce((s, o) => s + (Number(o.volume) || 0), 0);
+        const escCsv = (v) => `"${String(v === undefined || v === null ? '' : v).replace(/"/g, '""')}"`;
+        const rows = [
+          ['№ п/п', '№ заявки', 'Дата', 'Время', 'Куда возился', 'Марка', 'Объём (м³)', 'Водитель / Контакт', 'Примечание']
+        ];
+        items.forEach((o, idx) => {
+          rows.push([
+            idx + 1,
+            o.orderNumber || '',
+            formatShortRU(o.date),
+            o.time || '',
+            o.destination || '',
+            o.grade || '',
+            Number(o.volume) || 0,
+            o.contact || '',
+            o.note || ''
+          ]);
         });
-        xmlRows += `<Row>
-          <Cell><Data ss:Type="String"></Data></Cell>
-          <Cell><Data ss:Type="String"></Data></Cell>
-          <Cell><Data ss:Type="String">ИТОГО:</Data></Cell>
-          <Cell><Data ss:Type="String"></Data></Cell>
-          <Cell><Data ss:Type="String">Заявок: ${items.length}</Data></Cell>
-          <Cell><Data ss:Type="String"></Data></Cell>
-          <Cell><Data ss:Type="Number">${Number(totalVol.toFixed(2))}</Data></Cell>
-          <Cell><Data ss:Type="String"></Data></Cell>
-          <Cell><Data ss:Type="String"></Data></Cell>
-        </Row>`;
-
-        const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Заявки на бетон"><Table>${xmlRows}</Table></Worksheet></Workbook>`;
-        downloadBlob(new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' }), `${filenameBase}.xls`);
-        showToast(`Файл ${filenameBase}.xls скачан`, 'success');
+        rows.push(['', '', 'ИТОГО:', '', `Заявок: ${items.length}`, '', Number(totalVol.toFixed(2)), '', '']);
+        const csvText = '\uFEFF' + rows.map(r => r.map(escCsv).join(';')).join('\r\n');
+        const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+        saveOrShareFile(blob, `${filenameBase}.csv`);
+        showToast(`Файл ${filenameBase}.csv готов`, 'success');
       }
 
       function downloadBlob(blob, filename) {
@@ -1748,6 +1919,7 @@
         document.querySelectorAll('button[data-export]').forEach(btn => {
           btn.addEventListener('click', () => exportToExcel(btn.dataset.export));
         });
+        document.getElementById('export-csv-btn').addEventListener('click', exportToCsv);
 
         document.getElementById('clear-demo-btn').addEventListener('click', () => {
           state.orders = state.orders.filter(o => !o.isDemo);
@@ -1820,11 +1992,6 @@
         pullFromCloud(true);
       } else {
         updateCloudUI('Локальное хранение', false);
-      }
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
       }
     })();
   </script>
