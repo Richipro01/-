@@ -228,10 +228,16 @@
                 <h2 class="text-sm font-extrabold text-white">Водители</h2>
                 <p id="drivers-period-subtitle" class="text-[11px] text-slate-400 mt-0.5"></p>
               </div>
-              <button id="export-drivers-xlsx-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                <span>Excel</span>
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="open-merge-drivers-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/[0.07] hover:bg-white/15 border border-white/10 text-slate-200 text-xs font-bold flex items-center gap-1 transition">
+                  <i data-lucide="git-merge" class="w-3.5 h-3.5 text-cyan-400"></i>
+                  <span>Объединить</span>
+                </button>
+                <button id="export-drivers-xlsx-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5 transition">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                  <span>Excel</span>
+                </button>
+              </div>
             </div>
 
             <!-- Period Switcher: День | Неделя | Месяц | Всё время -->
@@ -630,6 +636,32 @@
         <button id="confirm-ok-btn" type="button" class="h-10 rounded-xl bg-rose-600 text-white text-sm font-bold">Удалить</button>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: Merge Drivers -->
+  <div id="merge-driver-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <form id="merge-driver-form" class="steel-card rounded-2xl w-full max-w-xs p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h4 class="text-base font-extrabold text-white">Объединить водителей</h4>
+        <button id="merge-close-btn" type="button" class="w-7 h-7 rounded-full bg-white/10 text-slate-300 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-400">Выберите две карточки одного человека — все их рейсы объединятся в одну.</p>
+      <div>
+        <label for="merge-source-select" class="block text-[11px] font-semibold text-slate-400 mb-1">Кого перенести:</label>
+        <select id="merge-source-select" class="w-full h-10 px-3 rounded-xl border border-white/10 bg-black/50 text-xs text-white"></select>
+      </div>
+      <div>
+        <label for="merge-target-select" class="block text-[11px] font-semibold text-slate-400 mb-1">В какую карточку объединить:</label>
+        <select id="merge-target-select" class="w-full h-10 px-3 rounded-xl border border-white/10 bg-black/50 text-xs text-white"></select>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="merge-cancel-btn" type="button" class="h-10 rounded-xl border border-white/10 text-xs font-semibold text-slate-300">Отмена</button>
+        <button type="submit" class="h-10 rounded-xl emerald-gradient text-slate-950 text-xs font-extrabold">Объединить</button>
+      </div>
+      <button id="merge-reset-btn" type="button" class="w-full pt-1 text-[11px] text-rose-400 hover:underline text-center">Сбросить все объединения</button>
+    </form>
   </div>
 
   <!-- Toast Container -->
@@ -1552,12 +1584,23 @@
         for (const o of sorted) container.appendChild(createOrderRowCard(o, false));
       }
 
+      const DEFAULT_DRIVER_ALIASES = {
+        'расул': 'арипов',
+        'арипов расул': 'арипов'
+      };
+
       function getDriverAliases() {
         try {
-          return JSON.parse(localStorage.getItem(DRIVER_ALIASES_KEY) || '{}') || {};
-        } catch (e) {
-          return {};
-        }
+          const saved = JSON.parse(localStorage.getItem(DRIVER_ALIASES_KEY) || 'null');
+          if (saved && typeof saved === 'object') return saved;
+        } catch (e) {}
+        return { ...DEFAULT_DRIVER_ALIASES };
+      }
+
+      function saveDriverAliases(mapObj) {
+        try {
+          localStorage.setItem(DRIVER_ALIASES_KEY, JSON.stringify(mapObj));
+        } catch (e) {}
       }
 
       function normalizeDriverName(raw) {
@@ -2476,6 +2519,59 @@
           const fname = `voditel_${state.selectedDate}.xlsx`;
           saveOrShareFile(blob, fname);
           showToast(`Файл ${fname} готов`, 'success');
+        });
+        document.getElementById('open-merge-drivers-btn').addEventListener('click', () => {
+          const { rows } = getDriverStats();
+          if (rows.length < 2) {
+            showToast('Нужно минимум 2 водителя для объединения', 'info');
+            return;
+          }
+          const srcSel = document.getElementById('merge-source-select');
+          const tgtSel = document.getElementById('merge-target-select');
+          srcSel.innerHTML = '';
+          tgtSel.innerHTML = '';
+          rows.forEach(r => {
+            const o1 = document.createElement('option');
+            o1.value = r.key;
+            o1.textContent = `${r.name} (${r.trips} р.)`;
+            srcSel.appendChild(o1);
+            const o2 = document.createElement('option');
+            o2.value = r.key;
+            o2.textContent = `${r.name} (${r.trips} р.)`;
+            tgtSel.appendChild(o2);
+          });
+          if (rows.length >= 2) srcSel.selectedIndex = rows.length - 1;
+          tgtSel.selectedIndex = 0;
+          document.getElementById('merge-driver-modal').classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+        });
+        document.getElementById('merge-close-btn').addEventListener('click', () => document.getElementById('merge-driver-modal').classList.add('hidden'));
+        document.getElementById('merge-cancel-btn').addEventListener('click', () => document.getElementById('merge-driver-modal').classList.add('hidden'));
+        document.getElementById('merge-driver-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const sKey = document.getElementById('merge-source-select').value;
+          const tKey = document.getElementById('merge-target-select').value;
+          if (!sKey || !tKey || sKey === tKey) {
+            showToast('Выберите двух разных водителей', 'error');
+            return;
+          }
+          const aliases = getDriverAliases();
+          for (const [k, v] of Object.entries(aliases)) {
+            if (v === sKey) aliases[k] = tKey;
+          }
+          aliases[sKey] = tKey;
+          saveDriverAliases(aliases);
+          document.getElementById('merge-driver-modal').classList.add('hidden');
+          renderDriversTable();
+          if (window.lucide) window.lucide.createIcons();
+          showToast('Водители объединены в одну карточку', 'success');
+        });
+        document.getElementById('merge-reset-btn').addEventListener('click', () => {
+          saveDriverAliases({});
+          document.getElementById('merge-driver-modal').classList.add('hidden');
+          renderDriversTable();
+          if (window.lucide) window.lucide.createIcons();
+          showToast('Объединения сброшены', 'info');
         });
         document.getElementById('export-drivers-xlsx-btn').addEventListener('click', () => {
           const { rows, totalTrips, totalVol } = getDriverStats();
