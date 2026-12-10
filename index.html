@@ -460,7 +460,7 @@
     </main>
 
     <!-- Floating Emerald WhatsApp Button (Variant 3) -->
-    <div class="fixed bottom-20 left-1/2 -translate-x-1/2 w-full max-w-[460px] px-4 flex justify-end pointer-events-none z-30">
+    <div id="fab-wa-wrap" class="fixed bottom-20 left-1/2 -translate-x-1/2 w-full max-w-[460px] px-4 flex justify-end pointer-events-none z-30">
       <button id="open-paste-modal-btn" type="button" class="pointer-events-auto px-4 py-3 rounded-2xl emerald-gradient hover:brightness-110 active:scale-95 text-slate-950 text-xs font-black shadow-xl shadow-emerald-500/30 flex items-center gap-2 transition">
         <i data-lucide="message-circle-plus" class="w-4 h-4 stroke-[2.5]"></i>
         <span>WhatsApp</span>
@@ -645,6 +645,7 @@
       const DEMO_FLAG_KEY = 'beton_calendar_demo_dismissed_v1';
       const CLOUD_URL_KEY = 'beton_calendar_firebase_url_v1';
       const SAVED_OBJECTS_KEY = 'beton_saved_objects_v2';
+      const DRIVER_ALIASES_KEY = 'beton_driver_aliases_v1';
 
       const MONTH_NAMES = [
         'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
@@ -1551,12 +1552,45 @@
         for (const o of sorted) container.appendChild(createOrderRowCard(o, false));
       }
 
+      function getDriverAliases() {
+        try {
+          return JSON.parse(localStorage.getItem(DRIVER_ALIASES_KEY) || '{}') || {};
+        } catch (e) {
+          return {};
+        }
+      }
+
       function normalizeDriverName(raw) {
         const base = cleanEmojis((raw || '').split('·')[0])
           .replace(/[,.;:!?()\[\]]+/g, ' ')
+          .replace(/\b\d+(?:[.,]\d+)?\b/g, ' ')
           .replace(/\s{2,}/g, ' ')
           .trim();
         return base || 'Без водителя';
+      }
+
+      function getDriverCanonicalKey(raw) {
+        let s = normalizeDriverName(raw).toLowerCase();
+        // Remove common suffixes/roles so "Талып ака", "Талип", "Талып ака 11", "Саут кран" merge!
+        s = s.replace(/\b(ака|акка|ага|кран|миксер|водитель|шофер|шофёр)\b/gi, ' ')
+             .replace(/\s{2,}/g, ' ')
+             .trim();
+        if (!s) s = 'без водителя';
+        // Common spelling variants
+        const canonicalMap = {
+          'талып': 'талип',
+          'толип': 'талип',
+          'талип': 'талип',
+          'саут': 'савут',
+          'сауыт': 'савут',
+          'савут': 'савут'
+        };
+        const firstWord = s.split(' ')[0];
+        let key = canonicalMap[s] || canonicalMap[firstWord] || s;
+        // Apply user-saved manual aliases if any
+        const aliases = getDriverAliases();
+        if (aliases[key]) key = aliases[key];
+        return key;
       }
 
       function getDriverFilteredOrders() {
@@ -1581,11 +1615,21 @@
 
         for (const o of filtered) {
           const displayName = normalizeDriverName(o.contact);
-          const key = displayName.toLowerCase();
+          const key = getDriverCanonicalKey(o.contact);
           if (!map.has(key)) {
-            map.set(key, { key, name: displayName, trips: 0, volume: 0, orders: [] });
+            map.set(key, { key, name: displayName, nameCounts: new Map(), trips: 0, volume: 0, orders: [] });
           }
           const d = map.get(key);
+          d.nameCounts.set(displayName, (d.nameCounts.get(displayName) || 0) + 1);
+          // Prefer capitalized/most frequent display name
+          let bestName = d.name;
+          let bestScore = -1;
+          for (const [nm, cnt] of d.nameCounts.entries()) {
+            const hasUpper = /^[А-ЯЁA-Z]/.test(nm) ? 1 : 0;
+            const score = cnt * 10 + hasUpper;
+            if (score > bestScore) { bestScore = score; bestName = nm; }
+          }
+          d.name = bestName;
           d.trips += 1;
           d.volume += (Number(o.volume) || 0);
           d.orders.push(o);
@@ -2294,6 +2338,8 @@
         document.getElementById('view-drivers').classList.toggle('hidden', tab !== 'drivers');
         document.getElementById('view-reports').classList.toggle('hidden', tab !== 'reports');
         document.getElementById('view-settings').classList.toggle('hidden', tab !== 'settings');
+        const fabWrap = document.getElementById('fab-wa-wrap');
+        if (fabWrap) fabWrap.classList.toggle('hidden', tab !== 'orders');
 
         const map = {
           orders: document.getElementById('nav-orders-btn'),
