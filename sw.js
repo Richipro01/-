@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beton-pwa-v20';
+const CACHE_NAME = 'beton-pwa-v30';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
@@ -20,6 +20,14 @@ self.addEventListener('fetch', (event) => {
   const url = event.request.url;
   if (url.includes('firebaseio.com') || url.includes('firebasedatabase.app')) return;
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && (res.ok || res.type === 'opaque')) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
