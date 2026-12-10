@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0A1120" />
+  <meta name="theme-color" content="#07090F" />
   <title>Заявки — Учёт отгрузок бетона</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -18,7 +18,7 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
-      background-color: #060A14;
+      background-color: #05070C;
       color: #F8FAFC;
     }
     .app-shell {
@@ -27,48 +27,123 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      background: radial-gradient(circle at top right, #13223A 0%, #0A1120 58%);
+      background:
+        radial-gradient(circle at 85% 0%, rgba(245, 158, 11, 0.10) 0%, transparent 42%),
+        radial-gradient(circle at 10% 25%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
+        linear-gradient(180deg, #0B0F19 0%, #07090F 100%);
       position: relative;
     }
     @media (min-width: 500px) {
       .app-shell {
-        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8);
-        border-left: 1px solid rgba(148, 163, 184, 0.12);
-        border-right: 1px solid rgba(148, 163, 184, 0.12);
+        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
+        border-left: 1px solid rgba(255, 255, 255, 0.07);
+        border-right: 1px solid rgba(255, 255, 255, 0.07);
       }
     }
     .steel-card {
-      background: linear-gradient(145deg, rgba(22, 33, 56, 0.92) 0%, rgba(13, 21, 38, 0.96) 100%);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      background: linear-gradient(160deg, rgba(22, 28, 42, 0.90) 0%, rgba(13, 17, 26, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(10px);
     }
     .emerald-gradient {
-      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 52%, #EA580C 100%);
     }
     .gold-gradient {
-      background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+      background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 52%, #EA580C 100%);
     }
     .cyan-gradient {
-      background: linear-gradient(135deg, #06B6D4 0%, #2563EB 100%);
+      background: linear-gradient(135deg, #22D3EE 0%, #06B6D4 48%, #2563EB 100%);
+    }
+    .mint-gradient {
+      background: linear-gradient(135deg, #34D399 0%, #10B981 55%, #059669 100%);
     }
     .bottom-nav {
       padding-bottom: max(0.55rem, env(safe-area-inset-bottom));
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .toast-enter {
-      animation: toastSlideIn 0.2s ease-out forwards;
+
+    /* Silky Spring Button Interactions */
+    button, label.cursor-pointer {
+      transition:
+        transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.25s ease,
+        color 0.2s ease,
+        opacity 0.2s ease;
     }
+    button:active:not(:disabled), label.cursor-pointer:active {
+      transform: scale(0.95);
+    }
+
+    /* Smooth Tab & Drill-Down Transitions */
+    @keyframes viewGlide {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); filter: blur(2px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .view-enter {
+      animation: viewGlide 0.30s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes drillGlide {
+      from { opacity: 0; transform: translateX(20px) scale(0.985); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .drill-enter {
+      animation: drillGlide 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes folderReveal {
+      from { opacity: 0; transform: translateY(-8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .folder-body-enter {
+      animation: folderReveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes cardStagger {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-stagger {
+      opacity: 0;
+      animation: cardStagger 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Smooth CSS Grid Accordion */
+    .acc-grid {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+      opacity: 0;
+    }
+    .acc-grid.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .acc-inner {
+      overflow: hidden;
+    }
+
     @keyframes toastSlideIn {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: toastSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(28px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .sheet-enter {
-      animation: sheetSlideUp 0.18s ease-out forwards;
+      animation: sheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    @keyframes sheetSlideUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes fabGlowAmber {
+      0%, 100% { box-shadow: 0 10px 26px rgba(16, 185, 129, 0.28); }
+      50% { box-shadow: 0 14px 36px rgba(16, 185, 129, 0.50); }
+    }
+    .fab-glow {
+      animation: fabGlowAmber 3s ease-in-out infinite;
     }
   </style>
   <link rel="manifest" href="manifest.json" />
@@ -80,11 +155,11 @@
 
   <div class="app-shell">
     <!-- Top Header (Variant 3: Title + 4 Quick Icon Buttons) -->
-    <header class="bg-[#0A1120]/90 backdrop-blur-md border-b border-slate-400/10 px-4 py-3 sticky top-0 z-30">
+    <header class="bg-[#07090F]/85 backdrop-blur-md border-b border-slate-400/10 px-4 py-3 sticky top-0 z-30">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <h1 class="text-base font-black tracking-wide text-white leading-tight">
-            ЗАЯВКИ <span class="text-emerald-400">БЕТОН</span>
+            ЗАЯВКИ <span class="text-amber-400">БЕТОН</span>
           </h1>
           <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5">
             <span id="header-cloud-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#10b981]"></span>
@@ -92,21 +167,15 @@
           </div>
         </div>
 
-        <!-- 4 Quick Action Icon Buttons -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="quick-sync-btn" type="button" title="Синхронизация с облаком" aria-label="Синхронизация" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-slate-200 flex items-center justify-center active:scale-95 transition">
-            <i data-lucide="cloud-download" class="w-4 h-4"></i>
-          </button>
-          <button id="quick-paste-btn" type="button" title="Вставить заявку из буфера" aria-label="Вставить из буфера" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-slate-200 flex items-center justify-center active:scale-95 transition">
-            <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
-          </button>
-          <button id="quick-excel-btn" type="button" title="Быстрый Excel текущего раздела" aria-label="Экспорт в Excel" class="w-9 h-9 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 flex items-center justify-center active:scale-95 transition">
+        <!-- Solid Header Actions: Quick Excel + Burger Menu -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="quick-excel-btn" type="button" title="Быстрый Excel" aria-label="Экспорт в Excel" class="h-9 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5">
             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Excel</span>
           </button>
-          <div class="relative w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-slate-200 flex items-center justify-center">
-            <i data-lucide="calendar" class="w-4 h-4"></i>
-            <input id="jump-date-input" type="date" aria-label="Выбрать дату" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-          </div>
+          <button id="open-burger-btn" type="button" title="Меню" aria-label="Меню" class="w-9 h-9 rounded-xl bg-white/[0.08] hover:bg-white/15 border border-white/15 text-white flex items-center justify-center">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
         </div>
       </div>
     </header>
@@ -128,7 +197,7 @@
       <section id="view-orders" class="space-y-3">
 
         <!-- Strict Category Switcher: ГОС vs ЧАСТНИКИ -->
-        <div class="bg-[#0F172A] border border-slate-400/15 p-1 rounded-2xl grid grid-cols-2 gap-1">
+        <div class="bg-[#0E131F] border border-slate-400/15 p-1 rounded-2xl grid grid-cols-2 gap-1">
           <button id="cat-gos-btn" type="button" class="py-2.5 rounded-xl text-xs font-extrabold emerald-gradient text-slate-950 shadow-sm flex items-center justify-center gap-1.5 transition">
             <span>Гос объекты</span>
             <span id="cat-gos-badge" class="px-1.5 py-0.5 rounded-md bg-black/20 text-[10px] font-black">0</span>
@@ -145,11 +214,12 @@
             <button id="prev-day-btn" type="button" aria-label="Предыдущий день" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
-            <div class="text-center flex-1 min-w-0 flex items-center justify-center gap-1.5">
+            <button id="open-mini-cal-btn" type="button" title="Открыть календарь месяца" class="text-center flex-1 min-w-0 flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg hover:bg-white/5">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
               <span id="selected-date-title" class="text-xs font-extrabold text-white truncate"></span>
               <span class="text-slate-500">·</span>
               <span id="selected-date-sub" class="text-[11px] font-bold text-emerald-400 uppercase"></span>
-            </div>
+            </button>
             <button id="today-btn" type="button" class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-300 hover:bg-emerald-500/25">
               Сегодня
             </button>
@@ -170,7 +240,7 @@
             <div class="flex items-center gap-2 px-2">
               <i data-lucide="gauge" class="w-4 h-4 text-cyan-400 shrink-0"></i>
               <div class="min-w-0">
-                <div class="text-sm font-black text-white leading-tight" id="kpi-day-count">0</div>
+                <div class="text-sm font-black text-white leading-tight"><span id="kpi-day-count">0</span> <span id="kpi-day-drivers" class="text-[10px] text-cyan-300 font-bold">· 0 вод.</span></div>
                 <div class="text-[10px] text-slate-400">рейсов</div>
               </div>
             </div>
@@ -182,18 +252,25 @@
               </div>
             </div>
           </div>
+          <!-- Daily Grade Totals Strip -->
+          <div id="day-grades-strip" class="hidden pt-2 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]"></div>
         </div>
 
-        <!-- Inline Search Bar (Merged into Main Tab) -->
+        <!-- Inline Search Bar with Clear (X) Button -->
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="quick-filter-input" type="text" placeholder="Поиск по объекту, №, водителю..." class="w-full h-10 pl-10 pr-3 rounded-xl border border-slate-400/15 bg-[#0F172A] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="quick-filter-input" type="search" enterkeyhint="search" placeholder="Поиск по объекту, №, водителю..." class="w-full h-10 pl-10 pr-9 rounded-xl border border-slate-400/15 bg-[#0E131F] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button id="clear-quick-filter-btn" type="button" aria-label="Очистить поиск" class="hidden w-7 h-7 rounded-lg text-slate-400 hover:text-white absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
 
         <!-- Grade Filter Chips + Folder Controls -->
         <div class="flex items-center justify-between gap-2">
           <div id="main-grade-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
             <button type="button" data-grade-filter="" class="px-3 py-1 rounded-full emerald-gradient text-slate-950 text-xs font-extrabold shrink-0">Все</button>
+            <button type="button" data-grade-filter="М100" class="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 text-xs font-bold shrink-0">М100</button>
+            <button type="button" data-grade-filter="М150" class="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 text-xs font-bold shrink-0">М150</button>
             <button type="button" data-grade-filter="М200" class="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 text-xs font-bold shrink-0">М200</button>
             <button type="button" data-grade-filter="М250" class="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 text-xs font-bold shrink-0">М250</button>
             <button type="button" data-grade-filter="М300" class="px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 text-xs font-bold shrink-0">М300</button>
@@ -206,13 +283,20 @@
         </div>
 
         <!-- View Mode Sub-Row -->
-        <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5">
-          <span id="folder-banner-meta">0 папок · 0 рейсов</span>
-          <div class="flex items-center gap-1">
-            <button id="subtab-folders-btn" type="button" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold">Папки</button>
-            <button id="subtab-day-btn" type="button" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white font-semibold">Рейсы</button>
+        <div class="flex items-center justify-between gap-1.5 text-[11px] text-slate-400 px-0.5">
+          <span id="folder-banner-meta" class="truncate">0 папок · 0 рейсов</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="filter-missing-num-btn" type="button" class="hidden px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold">Без №: 0</button>
+            <button id="filter-debt-btn" type="button" class="hidden px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold">Долг: 0</button>
+            <button id="share-day-wa-btn" type="button" title="Сводка дня для WhatsApp" class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-slate-300 hover:text-white font-semibold">Сводка WA</button>
+            <button id="subtab-folders-btn" type="button" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold">По папкам</button>
+            <button id="subtab-day-btn" type="button" class="px-2 py-0.5 rounded-md text-slate-400 hover:text-white font-semibold">Списком</button>
           </div>
         </div>
+        <button id="reset-main-filters-btn" type="button" class="hidden w-full py-1.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold flex items-center justify-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Сбросить фильтры и показать все рейсы</span>
+        </button>
 
         <!-- Accordion Folders / Orders List -->
         <div id="orders-container" class="space-y-2.5"></div>
@@ -248,11 +332,18 @@
               <button data-drv-period="all" type="button" class="py-1.5 rounded-lg text-[11px] font-extrabold emerald-gradient text-slate-950 transition">Всё время</button>
             </div>
 
-            <!-- Category Filter -->
-            <div class="bg-black/35 border border-white/10 p-1 rounded-xl grid grid-cols-3 gap-1">
-              <button data-drv-cat="all" type="button" class="py-1.5 rounded-lg text-xs font-extrabold bg-white/15 text-white transition">Все</button>
-              <button data-drv-cat="gos" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Гос</button>
-              <button data-drv-cat="private" type="button" class="py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Частники</button>
+            <!-- Category Filter & Sort -->
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="bg-black/35 border border-white/10 p-1 rounded-xl grid grid-cols-3 gap-1">
+                <button data-drv-cat="all" type="button" class="py-1 rounded-lg text-[11px] font-extrabold bg-white/15 text-white transition">Все</button>
+                <button data-drv-cat="gos" type="button" class="py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">Гос</button>
+                <button data-drv-cat="private" type="button" class="py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">Частн.</button>
+              </div>
+              <div class="bg-black/35 border border-white/10 p-1 rounded-xl grid grid-cols-3 gap-1">
+                <button data-drv-sort="trips" type="button" class="py-1 rounded-lg text-[11px] font-extrabold bg-cyan-500/25 text-cyan-300 transition">Рейсы</button>
+                <button data-drv-sort="volume" type="button" class="py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">Кубы</button>
+                <button data-drv-sort="name" type="button" class="py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition">Имя</button>
+              </div>
             </div>
 
             <!-- Totals Strip -->
@@ -315,29 +406,24 @@
               <i data-lucide="building-2" class="w-4 h-4"></i>
             </div>
             <div>
-              <h2 class="text-sm font-extrabold text-white">Excel — только ГОС объекты</h2>
-              <p class="text-[11px] text-slate-400">Отдельный файл без частников</p>
+              <h2 class="text-sm font-extrabold text-white">Выгрузка Excel — Гос объекты</h2>
+              <p class="text-[11px] text-slate-400">Только гос заказы, без частников</p>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button data-export-cat="gos" data-export-scope="month" type="button" class="h-10 px-3 rounded-xl emerald-gradient text-slate-950 text-xs font-extrabold flex items-center justify-between">
-              <span>За месяц</span>
-              <span id="exp-gos-month" class="px-1.5 py-0.5 rounded bg-black/20 text-[10px]"></span>
-            </button>
             <button data-export-cat="gos" data-export-scope="day" type="button" class="h-10 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-between">
               <span>За день</span>
               <span id="exp-gos-day" class="text-[11px] text-slate-400"></span>
             </button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button data-export-cat="gos" data-export-scope="all" type="button" class="h-9 px-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-bold flex items-center justify-between">
-              <span>Все ГОС (.xlsx)</span>
-              <span id="exp-gos-all" class="text-[11px]"></span>
-            </button>
-            <button data-csv-cat="gos" type="button" class="h-9 px-3 rounded-xl border border-white/10 bg-white/5 text-slate-300 text-xs font-semibold">
-              ГОС в CSV
+            <button data-export-cat="gos" data-export-scope="month" type="button" class="h-10 px-3 rounded-xl emerald-gradient text-slate-950 text-xs font-extrabold flex items-center justify-between">
+              <span>За месяц</span>
+              <span id="exp-gos-month" class="px-1.5 py-0.5 rounded bg-black/20 text-[10px]"></span>
             </button>
           </div>
+          <button data-export-cat="gos" data-export-scope="all" type="button" class="w-full h-9 px-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-bold flex items-center justify-between">
+            <span>За всё время</span>
+            <span id="exp-gos-all" class="text-[11px]"></span>
+          </button>
         </div>
 
         <!-- Export PRIVATE -->
@@ -347,153 +433,257 @@
               <i data-lucide="home" class="w-4 h-4"></i>
             </div>
             <div>
-              <h2 class="text-sm font-extrabold text-white">Excel — только ЧАСТНИКИ</h2>
-              <p class="text-[11px] text-slate-400">Отдельный файл без гос объектов</p>
+              <h2 class="text-sm font-extrabold text-white">Выгрузка Excel — Частники</h2>
+              <p class="text-[11px] text-slate-400">Только частные заказы, без гос</p>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <button data-export-cat="private" data-export-scope="month" type="button" class="h-10 px-3 rounded-xl cyan-gradient text-white text-xs font-extrabold flex items-center justify-between">
-              <span>За месяц</span>
-              <span id="exp-priv-month" class="px-1.5 py-0.5 rounded bg-black/20 text-[10px]"></span>
-            </button>
             <button data-export-cat="private" data-export-scope="day" type="button" class="h-10 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-between">
               <span>За день</span>
               <span id="exp-priv-day" class="text-[11px] text-slate-400"></span>
             </button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button data-export-cat="private" data-export-scope="all" type="button" class="h-9 px-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs font-bold flex items-center justify-between">
-              <span>Все Частники (.xlsx)</span>
-              <span id="exp-priv-all" class="text-[11px]"></span>
-            </button>
-            <button data-csv-cat="private" type="button" class="h-9 px-3 rounded-xl border border-white/10 bg-white/5 text-slate-300 text-xs font-semibold">
-              Частники в CSV
+            <button data-export-cat="private" data-export-scope="month" type="button" class="h-10 px-3 rounded-xl cyan-gradient text-white text-xs font-extrabold flex items-center justify-between">
+              <span>За месяц</span>
+              <span id="exp-priv-month" class="px-1.5 py-0.5 rounded bg-black/20 text-[10px]"></span>
             </button>
           </div>
+          <button data-export-cat="private" data-export-scope="all" type="button" class="w-full h-9 px-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs font-bold flex items-center justify-between">
+            <span>За всё время</span>
+            <span id="exp-priv-all" class="text-[11px]"></span>
+          </button>
         </div>
 
-        <!-- Month Days Summary (Merged from old Days tab) -->
-        <div class="steel-card rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-white">Дни месяца (<span id="reports-month-cat-label">Гос объекты</span>)</h3>
-            <span id="reports-month-name" class="text-xs font-bold text-emerald-400"></span>
-          </div>
-          <div id="reports-days-list" class="space-y-2"></div>
+        <!-- Folder: Month Days Summary -->
+        <div class="steel-card rounded-2xl overflow-hidden border-l-4 border-l-amber-400">
+          <button data-acc-target="rep-days-body" type="button" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="folder" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-white truncate">Дни месяца (<span id="reports-month-cat-label">Гос объекты</span>)</h3>
+                <span id="reports-month-name" class="text-[11px] font-bold text-emerald-400"></span>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" data-acc-icon class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="rep-days-body" class="acc-grid"><div class="acc-inner"><div class="px-3.5 pb-3.5 pt-2 border-t border-white/10 space-y-2 folder-body-enter">
+            <div id="reports-days-list" class="space-y-2"></div>
+          </div></div></div>
         </div>
 
-        <!-- Deep Archive Search -->
-        <div class="steel-card rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-sm font-extrabold text-white">Поиск по периоду и архиву</h3>
-          <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="search-text" type="text" placeholder="№ накладной, объект, водитель..." class="w-full h-10 pl-9 pr-3 rounded-xl border border-white/10 bg-black/40 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="search-date-from" type="date" aria-label="Дата с" class="w-full h-9 px-2.5 rounded-xl border border-white/10 bg-black/40 text-xs text-white" />
-            <input id="search-date-to" type="date" aria-label="Дата по" class="w-full h-9 px-2.5 rounded-xl border border-white/10 bg-black/40 text-xs text-white" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="search-category" aria-label="Категория" class="h-9 px-2.5 rounded-xl border border-white/10 bg-black/40 text-xs text-white">
-              <option value="">Все (Гос + Частники)</option>
-              <option value="gos">Только Гос объекты</option>
-              <option value="private">Только Частники</option>
-            </select>
-            <select id="search-grade" aria-label="Фильтр по марке" class="h-9 px-2.5 rounded-xl border border-white/10 bg-black/40 text-xs text-white">
-              <option value="">Все марки бетона</option>
-            </select>
-          </div>
-          <div class="flex items-center justify-between text-xs pt-1 text-slate-300">
-            <span>Найдено: <strong id="search-count" class="text-white">0</strong></span>
-            <span>Итого: <strong id="search-volume" class="text-emerald-400">0</strong> м³</span>
-          </div>
-          <div id="search-results-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+        <!-- Folder: Monthly Objects Summary -->
+        <div class="steel-card rounded-2xl overflow-hidden border-l-4 border-l-cyan-400">
+          <button data-acc-target="rep-objects-body" type="button" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center justify-center shrink-0">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-white truncate">Итоги по объектам (<span id="reports-obj-cat-label">Гос</span>)</h3>
+                <span id="reports-obj-month-name" class="text-[11px] font-bold text-cyan-300"></span>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" data-acc-icon class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="rep-objects-body" class="acc-grid"><div class="acc-inner"><div class="px-3.5 pb-3.5 pt-2 border-t border-white/10 space-y-2 folder-body-enter">
+            <div class="flex items-center justify-between gap-2 pb-1">
+              <span id="reports-obj-summary-meta" class="text-[11px] text-slate-400">0 объектов</span>
+              <button id="export-objects-xlsx-btn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-extrabold flex items-center gap-1">
+                <i data-lucide="file-spreadsheet" class="w-3 h-3"></i>
+                <span>Excel по объектам</span>
+              </button>
+            </div>
+            <div id="reports-objects-list" class="space-y-1.5"></div>
+          </div></div></div>
+        </div>
+
+        <!-- Folder: Invoice Sequence Gap Checker -->
+        <div class="steel-card rounded-2xl overflow-hidden border-l-4 border-l-rose-400">
+          <button data-acc-target="rep-gaps-body" type="button" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-center shrink-0">
+                <i data-lucide="list-checks" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-white">Сверка номеров накладных</h3>
+                <span id="reports-gaps-meta" class="text-[11px] text-slate-400">Проверка пропусков в серии</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" data-acc-icon class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="rep-gaps-body" class="acc-grid"><div class="acc-inner"><div class="px-3.5 pb-3.5 pt-2 border-t border-white/10 space-y-2 folder-body-enter">
+            <div id="reports-gaps-list" class="space-y-1.5 text-xs"></div>
+          </div></div></div>
+        </div>
+
+        <!-- Folder: Deep Archive Search -->
+        <div class="steel-card rounded-2xl overflow-hidden border-l-4 border-l-violet-400">
+          <button data-acc-target="rep-search-body" type="button" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-violet-500/15 border border-violet-500/30 text-violet-300 flex items-center justify-center shrink-0">
+                <i data-lucide="folder-search" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-white">Поиск по архиву и датам</h3>
+                <span class="text-[11px] text-slate-400">Фильтр по периоду, № и марке</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" data-acc-icon class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="rep-search-body" class="acc-grid"><div class="acc-inner"><div class="px-3.5 pb-3.5 pt-2.5 border-t border-white/10 space-y-2.5 folder-body-enter">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="search-text" type="search" enterkeyhint="search" placeholder="№ накладной, объект, водитель..." class="w-full h-10 pl-9 pr-9 rounded-xl border border-white/10 bg-black/40 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="clear-rep-search-btn" type="button" aria-label="Очистить" class="hidden w-7 h-7 rounded-lg text-slate-400 hover:text-white absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="search-date-from" type="date" aria-label="Дата с" class="w-full h-9 px-2.5 rounded-xl border border-white/10 bg-black/40 text-xs text-white" />
+              <input id="search-date-to" type="date" aria-label="Дата по" class="w-full h-9 px-2.5 rounded-xl border border-white/10 bg-black/40 text-xs text-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="search-category" aria-label="Категория" class="h-9 px-2.5 rounded-xl border border-white/10 bg-black/40 text-xs text-white">
+                <option value="">Все (Гос + Частники)</option>
+                <option value="gos">Только Гос объекты</option>
+                <option value="private">Только Частники</option>
+              </select>
+              <select id="search-grade" aria-label="Фильтр по марке" class="h-9 px-2.5 rounded-xl border border-white/10 bg-black/40 text-xs text-white">
+                <option value="">Все марки бетона</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 text-slate-300">
+              <span>Найдено: <strong id="search-count" class="text-white">0</strong></span>
+              <span>Итого: <strong id="search-volume" class="text-emerald-400">0</strong> м³</span>
+            </div>
+            <div id="search-results-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+          </div></div></div>
         </div>
       </section>
 
-      <!-- TAB 3: НАСТРОЙКИ (Firebase + Инструменты + Бэкап) -->
+      <!-- TAB 3: НАСТРОЙКИ (Всё разложено по папкам с анимацией) -->
       <section id="view-settings" class="hidden space-y-3">
-        <!-- Cloud Firebase -->
-        <div class="steel-card rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-                <i data-lucide="cloud" class="w-5 h-5"></i>
+        <!-- DB Stats Strip -->
+        <div class="steel-card rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-semibold">В памяти устройства:</span>
+          <span id="settings-db-stats" class="font-extrabold text-amber-300">0 заявок · 0 м³</span>
+        </div>
+        <!-- Folder 1: Cloud Firebase -->
+        <div class="steel-card rounded-2xl overflow-hidden border-l-4 border-l-emerald-400">
+          <button data-acc-target="set-cloud-body" type="button" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="cloud" class="w-4 h-4"></i>
               </div>
-              <div>
-                <h3 class="text-sm font-bold text-white">Облако (Firebase)</h3>
-                <p id="cloud-status-desc" class="text-xs text-slate-400">Локальное хранение</p>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-white">Облако и синхронизация</h3>
+                <p id="cloud-status-desc" class="text-[11px] text-slate-400 truncate">Локальное хранение</p>
               </div>
             </div>
-            <span id="cloud-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-300">Выкл</span>
-          </div>
-
-          <div>
-            <label for="cloud-url-input" class="block text-[11px] font-semibold text-slate-400 mb-1">Ссылка базы Firebase Realtime Database</label>
-            <input id="cloud-url-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full h-10 px-3 rounded-xl border border-white/10 bg-black/40 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button id="cloud-connect-btn" type="button" class="h-10 px-3 rounded-xl emerald-gradient text-slate-950 text-xs font-extrabold">
-              Подключить облако
-            </button>
-            <button id="cloud-pull-btn" type="button" class="h-10 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200">
-              Загрузить с облака
-            </button>
-          </div>
-          <button id="cloud-disconnect-btn" type="button" class="hidden w-full h-9 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10">
-            Отключить облако
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="cloud-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-300">Выкл</span>
+              <i data-lucide="chevron-down" data-acc-icon class="w-4 h-4 text-slate-400 transition-transform duration-200 rotate-180"></i>
+            </div>
           </button>
+          <div id="set-cloud-body" class="acc-grid is-open"><div class="acc-inner"><div class="px-3.5 pb-3.5 pt-2.5 border-t border-white/10 space-y-3 folder-body-enter">
+            <div>
+              <label for="cloud-url-input" class="block text-[11px] font-semibold text-slate-400 mb-1">Ссылка базы Firebase Realtime Database</label>
+              <input id="cloud-url-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full h-10 px-3 rounded-xl border border-white/10 bg-black/40 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="cloud-connect-btn" type="button" class="h-10 px-3 rounded-xl emerald-gradient text-slate-950 text-xs font-extrabold">Подключить</button>
+              <button id="cloud-pull-btn" type="button" class="h-10 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200">Обновить с облака</button>
+            </div>
+            <button id="cloud-disconnect-btn" type="button" class="hidden w-full h-9 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10">Отключить облако</button>
+          </div></div></div>
         </div>
 
-        <!-- Tools & Backup -->
-        <div class="steel-card rounded-2xl p-4 space-y-2.5">
-          <h3 class="text-sm font-bold text-white">Инструменты и резервная копия</h3>
-          <button id="autofix-grades-btn" type="button" class="w-full h-10 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 text-xs font-bold text-amber-300">
-            Авто-обновить марки бетона во всех заявках
+        <!-- Folder 2: Cleanup & Concrete Grades -->
+        <div class="steel-card rounded-2xl overflow-hidden border-l-4 border-l-amber-400">
+          <button data-acc-target="set-tools-body" type="button" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="wrench" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-white">Очистка и марки бетона</h3>
+                <p class="text-[11px] text-slate-400">Удаление дублей и авто-исправление</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" data-acc-icon class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
           </button>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="backup-json-btn" type="button" class="h-10 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200">
-              Скачать бэкап
+          <div id="set-tools-body" class="acc-grid"><div class="acc-inner"><div class="px-3.5 pb-3.5 pt-2.5 border-t border-white/10 space-y-2.5 folder-body-enter">
+            <button id="dedupe-orders-btn" type="button" class="w-full h-10 px-3 rounded-xl bg-rose-500/15 border border-rose-500/30 hover:bg-rose-500/25 text-xs font-bold text-rose-300">
+              Очистить дубли (с № и без №)
             </button>
-            <label class="h-10 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200 flex items-center justify-center cursor-pointer">
-              <span>Загрузить бэкап</span>
-              <input id="restore-json-input" type="file" accept=".json,application/json" class="hidden" />
-            </label>
-          </div>
+            <button id="autofix-grades-btn" type="button" class="w-full h-10 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 text-xs font-bold text-amber-300">
+              Восстановить марки бетона
+            </button>
+          </div></div></div>
+        </div>
+
+        <!-- Folder 3: Backup (JSON) -->
+        <div class="steel-card rounded-2xl overflow-hidden border-l-4 border-l-cyan-400">
+          <button data-acc-target="set-backup-body" type="button" class="w-full p-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0">
+                <i data-lucide="archive" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-white">Резервная копия базы</h3>
+                <p id="last-backup-desc" class="text-[11px] text-slate-400">Сохранить или восстановить файл .json</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" data-acc-icon class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </button>
+          <div id="set-backup-body" class="acc-grid"><div class="acc-inner"><div class="px-3.5 pb-3.5 pt-2.5 border-t border-white/10 space-y-2 folder-body-enter">
+            <div class="grid grid-cols-2 gap-2">
+              <button id="backup-json-btn" type="button" class="h-10 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200">
+                Сохранить копию
+              </button>
+              <label class="h-10 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-200 flex items-center justify-center cursor-pointer active:scale-95 transition">
+                <span>Загрузить копию</span>
+                <input id="restore-json-input" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div></div></div>
         </div>
       </section>
 
     </main>
 
-    <!-- Floating Emerald WhatsApp Button (Variant 3) -->
-    <div id="fab-wa-wrap" class="fixed bottom-20 left-1/2 -translate-x-1/2 w-full max-w-[460px] px-4 flex justify-end pointer-events-none z-30">
-      <button id="open-paste-modal-btn" type="button" class="pointer-events-auto px-4 py-3 rounded-2xl emerald-gradient hover:brightness-110 active:scale-95 text-slate-950 text-xs font-black shadow-xl shadow-emerald-500/30 flex items-center gap-2 transition">
-        <i data-lucide="message-circle-plus" class="w-4 h-4 stroke-[2.5]"></i>
-        <span>WhatsApp</span>
-      </button>
-    </div>
+    <!-- Scroll To Top Button -->
+    <button id="scroll-top-btn" type="button" aria-label="Наверх" class="hidden fixed bottom-24 right-4 z-30 w-10 h-10 rounded-full bg-[#141B2D]/90 border border-white/15 text-amber-400 shadow-xl flex items-center justify-center backdrop-blur-md">
+      <i data-lucide="arrow-up" class="w-4 h-4"></i>
+    </button>
 
-    <!-- 4-Tab Bottom Navigation (Папки | Водители | Отчёты | Настройки) -->
-    <nav class="bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-[#0A1120]/95 backdrop-blur-md border-t border-slate-400/15 z-30 px-2 pt-1.5">
-      <div class="grid grid-cols-4 gap-1">
-        <button id="nav-orders-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 font-bold">
+    <!-- Variant 1: Floating Glass Capsule Dock with Center + Action Trigger -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] px-3 pb-2.5 pt-1 pointer-events-none z-30" style="padding-bottom: max(0.65rem, env(safe-area-inset-bottom));">
+      <nav class="pointer-events-auto bg-[#0D1322]/90 backdrop-blur-xl border border-white/15 rounded-3xl shadow-[0_14px_38px_rgba(0,0,0,0.75)] px-1.5 py-1.5 grid grid-cols-5 items-center gap-0.5">
+        <button id="nav-orders-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-amber-400 bg-amber-500/10 font-bold">
           <i data-lucide="folder" class="w-5 h-5"></i>
-          <span class="text-[11px] mt-0.5">Папки</span>
+          <span class="text-[10px] mt-0.5">Папки</span>
         </button>
-        <button id="nav-drivers-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium">
+        <button id="nav-drivers-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-medium">
           <i data-lucide="users" class="w-5 h-5"></i>
-          <span class="text-[11px] mt-0.5">Водители</span>
+          <span class="text-[10px] mt-0.5">Водители</span>
         </button>
-        <button id="nav-reports-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium">
+        <div class="flex justify-center">
+          <button id="dock-plus-btn" type="button" aria-label="Добавить" class="w-12 h-12 -my-1 rounded-2xl gold-gradient text-slate-950 shadow-[0_8px_22px_rgba(245,158,11,0.42)] flex items-center justify-center">
+            <i data-lucide="plus" class="w-6 h-6 stroke-[2.6]"></i>
+          </button>
+        </div>
+        <button id="nav-reports-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-medium">
           <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-          <span class="text-[11px] mt-0.5">Отчёты</span>
+          <span class="text-[10px] mt-0.5">Отчёты</span>
         </button>
-        <button id="nav-settings-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium">
+        <button id="nav-settings-btn" type="button" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-medium">
           <i data-lucide="settings" class="w-5 h-5"></i>
-          <span class="text-[11px] mt-0.5">Настройки</span>
+          <span class="text-[10px] mt-0.5">Настройки</span>
         </button>
-      </div>
-    </nav>
+      </nav>
+    </div>
   </div>
 
   <!-- MODAL: Add / Edit / Paste WhatsApp -->
@@ -545,12 +735,16 @@
               </button>
             </div>
           </div>
+          <div id="batch-preview-wrap" class="hidden pt-2 border-t border-emerald-500/20 space-y-1.5 max-h-44 overflow-y-auto"></div>
         </div>
 
         <form id="order-form" class="grid grid-cols-2 gap-3">
           <input type="hidden" id="form-id" />
           <div>
-            <label for="form-number" class="block text-xs font-semibold text-slate-400 mb-1">№ заявки</label>
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label for="form-number" class="block text-xs font-semibold text-slate-400">№ заявки</label>
+              <button id="next-num-hint-btn" type="button" class="hidden text-[10px] font-extrabold text-amber-400 hover:underline"></button>
+            </div>
             <input id="form-number" type="text" placeholder="131" class="w-full h-11 px-3 rounded-xl border border-white/10 bg-black/40 text-sm font-extrabold text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div>
@@ -565,6 +759,7 @@
               <div id="object-quick-chips" class="flex flex-wrap gap-1.5"></div>
             </div>
           </div>
+          <div id="cross-cat-warn-box" class="hidden col-span-2 rounded-xl bg-amber-500/15 border border-amber-500/35 px-3 py-2 text-[11px] text-amber-200 font-semibold"></div>
           <div>
             <label for="form-volume" class="block text-xs font-semibold text-slate-400 mb-1">Объём (м³) *</label>
             <input id="form-volume" type="number" step="0.1" min="0" required placeholder="10" class="w-full h-11 px-3 rounded-xl border border-white/10 bg-black/40 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -574,6 +769,17 @@
             <input id="form-grade" type="text" placeholder="М200" class="w-full h-11 px-3 rounded-xl border border-white/10 bg-black/40 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div class="col-span-2">
+            <div id="volume-quick-chips" class="flex flex-wrap gap-1.5 mb-2">
+              <span class="text-[10px] font-bold text-slate-400 self-center mr-0.5">м³:</span>
+              <button type="button" data-vol="3" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-xs font-bold text-slate-200">3</button>
+              <button type="button" data-vol="4" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-xs font-bold text-slate-200">4</button>
+              <button type="button" data-vol="5" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-xs font-bold text-slate-200">5</button>
+              <button type="button" data-vol="6" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-xs font-bold text-slate-200">6</button>
+              <button type="button" data-vol="7" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-xs font-bold text-slate-200">7</button>
+              <button type="button" data-vol="8" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-xs font-bold text-slate-200">8</button>
+              <button type="button" data-vol="9" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-xs font-bold text-slate-200">9</button>
+              <button type="button" data-vol="10" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-xs font-bold text-slate-200">10</button>
+            </div>
             <div id="grade-quick-chips" class="flex flex-wrap gap-1.5">
               <button type="button" data-grade="М100" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М100</button>
               <button type="button" data-grade="М150" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-xs font-bold text-slate-200">М150</button>
@@ -590,18 +796,33 @@
             <input id="form-contact" type="text" placeholder="Айса" class="w-full h-11 px-3 rounded-xl border border-white/10 bg-black/40 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div>
-            <label for="form-time" class="block text-xs font-semibold text-slate-400 mb-1">Время</label>
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label for="form-time" class="block text-xs font-semibold text-slate-400">Время</label>
+              <button id="time-now-btn" type="button" class="text-[10px] font-extrabold text-cyan-300 hover:underline">Сейчас</button>
+            </div>
             <input id="form-time" type="text" placeholder="14:00" class="w-full h-11 px-3 rounded-xl border border-white/10 bg-black/40 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
+          <div id="driver-quick-chips-wrap" class="col-span-2 hidden">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Частые водители:</div>
+            <div id="driver-quick-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
           <div class="col-span-2">
-            <label for="form-note" class="block text-xs font-semibold text-slate-400 mb-1">Примечание</label>
-            <input id="form-note" type="text" placeholder="НАСОС, лестница..." class="w-full h-11 px-3 rounded-xl border border-white/10 bg-black/40 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Оплата и техника (быстрая отметка):</div>
+            <div id="payment-quick-chips" class="flex flex-wrap gap-1.5 mb-2">
+              <button type="button" data-pay-tag="Насос" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-amber-500/20 border border-white/10 text-[11px] font-bold text-slate-200">Насос</button>
+              <button type="button" data-pay-tag="Нал" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-emerald-500/20 border border-white/10 text-[11px] font-bold text-emerald-300">Нал</button>
+              <button type="button" data-pay-tag="Перевод" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-[11px] font-bold text-cyan-300">Перевод</button>
+              <button type="button" data-pay-tag="Безнал" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[11px] font-bold text-slate-200">Безнал</button>
+              <button type="button" data-pay-tag="Долг" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-[11px] font-bold text-rose-300">Долг</button>
+            </div>
+            <label for="form-note" class="block text-xs font-semibold text-slate-400 mb-1">Примечание / Оплата</label>
+            <input id="form-note" type="text" placeholder="НАСОС, Нал, Долг, лестница..." class="w-full h-11 px-3 rounded-xl border border-white/10 bg-black/40 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
           <div class="col-span-2 grid grid-cols-2 gap-2 pt-2">
             <button id="cancel-modal-btn" type="button" class="h-11 rounded-xl border border-white/10 text-sm font-semibold text-slate-300">
               Отмена
             </button>
-            <button type="submit" class="h-11 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold shadow-sm">
+            <button id="order-form-submit-btn" type="submit" class="h-11 rounded-xl gold-gradient text-slate-950 text-sm font-extrabold shadow-sm">
               Сохранить
             </button>
           </div>
@@ -664,6 +885,180 @@
     </form>
   </div>
 
+  <!-- MODAL: Folder Actions (Rename / Move Category / Share WA) -->
+  <div id="folder-menu-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter steel-card rounded-t-3xl sm:rounded-2xl w-full max-w-[460px] p-5 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h4 id="folder-menu-title" class="text-sm font-extrabold text-white truncate">Объект</h4>
+          <p id="folder-menu-sub" class="text-[11px] text-slate-400"></p>
+        </div>
+        <button id="folder-menu-close-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <button id="folder-share-wa-btn" type="button" class="w-full h-10 px-3 rounded-xl mint-gradient text-slate-950 text-xs font-extrabold flex items-center justify-center gap-2">
+        <i data-lucide="share-2" class="w-4 h-4"></i>
+        <span>Сводка по объекту в WhatsApp</span>
+      </button>
+
+      <button id="folder-move-cat-btn" type="button" class="w-full h-10 px-3 rounded-xl bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-xs font-bold flex items-center justify-center gap-2">
+        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+        <span id="folder-move-cat-label">Перенести в Частники</span>
+      </button>
+
+      <form id="folder-rename-form" class="pt-2 border-t border-white/10 space-y-2">
+        <label for="folder-rename-input" class="block text-[11px] font-semibold text-slate-400">Переименовать или объединить папку:</label>
+        <input id="folder-rename-input" type="text" required class="w-full h-10 px-3 rounded-xl border border-white/10 bg-black/40 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+          <input id="folder-rename-all-dates" type="checkbox" class="rounded border-white/20 bg-black/40 text-amber-500" />
+          <span>Переименовать во всех датах (объединить в архиве)</span>
+        </label>
+        <button type="submit" class="w-full h-10 rounded-xl gold-gradient text-slate-950 text-xs font-extrabold">Сохранить название</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SHEET: Center + Quick Action Sheet -->
+  <div id="plus-action-sheet" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end justify-center">
+    <div class="sheet-enter steel-card rounded-t-3xl w-full max-w-[460px] p-5 space-y-3 pb-7">
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-extrabold text-white">Быстрое действие</h4>
+        <button id="plus-sheet-close-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="sheet-paste-clip-btn" type="button" class="p-3.5 rounded-2xl mint-gradient text-slate-950 text-left space-y-1 shadow-lg">
+          <i data-lucide="clipboard-paste" class="w-5 h-5"></i>
+          <div class="text-xs font-black">Из буфера (1 тап)</div>
+          <div class="text-[10px] font-semibold opacity-80">Сразу распознать текст</div>
+        </button>
+        <button id="sheet-open-wa-btn" type="button" class="p-3.5 rounded-2xl gold-gradient text-slate-950 text-left space-y-1 shadow-lg">
+          <i data-lucide="message-circle-plus" class="w-5 h-5"></i>
+          <div class="text-xs font-black">Список WhatsApp</div>
+          <div class="text-[10px] font-semibold opacity-80">Вставить пачку заявок</div>
+        </button>
+        <button id="sheet-manual-btn" type="button" class="p-3 rounded-2xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-white text-left space-y-1">
+          <i data-lucide="file-plus-2" class="w-4 h-4 text-cyan-300"></i>
+          <div class="text-xs font-extrabold">Новая вручную</div>
+          <div class="text-[10px] text-slate-400">Пустая форма рейса</div>
+        </button>
+        <button id="sheet-share-wa-btn" type="button" class="p-3 rounded-2xl bg-white/[0.06] hover:bg-white/10 border border-white/10 text-white text-left space-y-1">
+          <i data-lucide="share-2" class="w-4 h-4 text-emerald-400"></i>
+          <div class="text-xs font-extrabold">Сводка дня в WA</div>
+          <div class="text-[10px] text-slate-400">Отправить итог смены</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Burger Menu Drawer -->
+  <div id="burger-menu-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-start justify-center p-3 pt-16">
+    <div class="sheet-enter steel-card rounded-2xl w-full max-w-[440px] p-4 space-y-2">
+      <div class="flex items-center justify-between pb-1 border-b border-white/10">
+        <span class="text-sm font-extrabold text-white">Инструменты</span>
+        <button id="burger-close-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <button id="burger-sync-btn" type="button" class="w-full p-3 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 flex items-center gap-3 text-left">
+        <i data-lucide="cloud-download" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-white">Синхронизация с облаком</div>
+          <div class="text-[10px] text-slate-400">Загрузить и объединить с Firebase</div>
+        </div>
+      </button>
+      <button id="burger-cal-btn" type="button" class="w-full p-3 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 flex items-center gap-3 text-left">
+        <i data-lucide="calendar" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-white">Календарь месяца</div>
+          <div class="text-[10px] text-slate-400">Дни с отгрузками и быстрый переход</div>
+        </div>
+      </button>
+      <button id="burger-obj-dict-btn" type="button" class="w-full p-3 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 flex items-center gap-3 text-left">
+        <i data-lucide="book-a" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-white">Словарь объектов (авто-подмена)</div>
+          <div class="text-[10px] text-slate-400">Связывать разные написания при вставке</div>
+        </div>
+      </button>
+      <button id="burger-wa-hist-btn" type="button" class="w-full p-3 rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 flex items-center gap-3 text-left">
+        <i data-lucide="history" class="w-4 h-4 text-violet-300 shrink-0"></i>
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-white">Журнал вставок WhatsApp</div>
+          <div class="text-[10px] text-slate-400">Последние 10 вставленных сообщений</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Mini-Calendar -->
+  <div id="mini-cal-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="sheet-enter steel-card rounded-2xl w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <button id="cal-prev-month-btn" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <h4 id="cal-month-title" class="text-sm font-extrabold text-white capitalize"></h4>
+        <div class="flex items-center gap-1">
+          <button id="cal-next-month-btn" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <button id="cal-close-btn" type="button" class="w-8 h-8 rounded-lg bg-white/10 text-slate-300 flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button id="cal-jump-yest-btn" type="button" class="py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-200">Вчера</button>
+        <button id="cal-jump-today-btn" type="button" class="py-1.5 rounded-lg gold-gradient text-slate-950 text-[11px] font-extrabold">Сегодня</button>
+        <button id="cal-jump-tom-btn" type="button" class="py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-200">Завтра</button>
+      </div>
+      <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400">
+        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+      </div>
+      <div id="mini-cal-grid" class="grid grid-cols-7 gap-1"></div>
+      <div class="flex items-center justify-center gap-4 text-[10px] text-slate-400 pt-1 border-t border-white/10">
+        <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Гос</span>
+        <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Частники</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Object Aliases Dictionary -->
+  <div id="obj-dict-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="sheet-enter steel-card rounded-2xl w-full max-w-sm p-4 space-y-3 max-h-[85dvh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-extrabold text-white">Словарь объектов</h4>
+        <button id="obj-dict-close-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-400">Если в WhatsApp объект пишут по-разному, задайте правило — при вставке он сам подменится на правильное название.</p>
+      <form id="obj-dict-form" class="space-y-2">
+        <input id="obj-alias-from" type="text" required placeholder="Как пишут (напр. Роддом)" class="w-full h-9 px-3 rounded-xl border border-white/10 bg-black/40 text-xs text-white" />
+        <input id="obj-alias-to" type="text" required placeholder="Правильное имя (напр. Род. Дом, Etasa Qurylys)" class="w-full h-9 px-3 rounded-xl border border-white/10 bg-black/40 text-xs text-white" />
+        <button type="submit" class="w-full h-9 rounded-xl cyan-gradient text-white text-xs font-extrabold">Добавить правило</button>
+      </form>
+      <div id="obj-dict-list" class="space-y-1.5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: WhatsApp Paste History -->
+  <div id="wa-hist-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="sheet-enter steel-card rounded-2xl w-full max-w-sm p-4 space-y-3 max-h-[85dvh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h4 class="text-sm font-extrabold text-white">Журнал вставок WhatsApp</h4>
+        <button id="wa-hist-close-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="wa-hist-list" class="space-y-2 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-[400px] pointer-events-none"></div>
 
@@ -678,6 +1073,16 @@
       const CLOUD_URL_KEY = 'beton_calendar_firebase_url_v1';
       const SAVED_OBJECTS_KEY = 'beton_saved_objects_v2';
       const DRIVER_ALIASES_KEY = 'beton_driver_aliases_v1';
+      const PENDING_SYNC_KEY = 'beton_pending_cloud_sync_v1';
+      const DELETED_IDS_KEY = 'beton_deleted_ids_v1';
+      const LAST_BACKUP_KEY = 'beton_last_backup_v1';
+      const OBJECT_ALIASES_KEY = 'beton_object_aliases_v1';
+      const WA_HISTORY_KEY = 'beton_wa_history_v1';
+      const LAST_VIEW_KEY = 'beton_last_view_v1';
+
+      function getTodayISO() {
+        return toISODate(new Date());
+      }
 
       const MONTH_NAMES = [
         'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
@@ -711,9 +1116,9 @@
 
       function formatWeekday(iso) {
         if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
-        if (iso === todayISO) return 'Сегодня';
-        if (iso === addDaysISO(todayISO, -1)) return 'Вчера';
-        if (iso === addDaysISO(todayISO, 1)) return 'Завтра';
+        if (iso === getTodayISO()) return 'Сегодня';
+        if (iso === addDaysISO(getTodayISO(), -1)) return 'Вчера';
+        if (iso === addDaysISO(getTodayISO(), 1)) return 'Завтра';
         const [y, m, d] = iso.split('-').map(Number);
         return WEEKDAYS_FULL[new Date(y, m - 1, d).getDay()];
       }
@@ -737,23 +1142,101 @@
         return o && o.category === 'private' ? 'private' : 'gos';
       }
 
-      const todayISO = toISODate(new Date());
+      let lastKnownTodayISO = getTodayISO();
       const state = {
         orders: [],
-        selectedDate: todayISO,
+        selectedDate: lastKnownTodayISO,
         activeTab: 'orders',
         activeCategory: 'gos',
         ordersSubTab: 'folders',
         quickFilter: '',
         gradeFilter: '',
+        onlyMissingNum: false,
+        onlyDebt: false,
+        batchItems: [],
+        driverSort: 'trips',
+        calMonthDate: lastKnownTodayISO.slice(0, 7),
+        isSubmittingOrder: false,
         expandedFolders: new Set(),
         allExpanded: false,
         pendingConfirm: null,
+        activeFolderMenuDest: null,
         driverPeriod: 'all',
         selectedDriverKey: null,
         driverCategory: 'all',
         isDemoActive: false
       };
+
+      function tidyLabel(str, capitalizeFirst = true) {
+        let s = cleanEmojis(str).replace(/\s{2,}/g, ' ').trim();
+        if (capitalizeFirst && s && /^[а-яёa-z]/.test(s)) {
+          s = s.charAt(0).toUpperCase() + s.slice(1);
+        }
+        return s;
+      }
+
+      function getObjectAliases() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(OBJECT_ALIASES_KEY) || '{}');
+          return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+        } catch (e) { return {}; }
+      }
+
+      function saveObjectAliases(mapObj) {
+        try { localStorage.setItem(OBJECT_ALIASES_KEY, JSON.stringify(mapObj)); } catch (e) {}
+      }
+
+      function resolveObjectAlias(name) {
+        const clean = tidyLabel(name, true);
+        if (!clean) return clean;
+        const map = getObjectAliases();
+        const low = clean.toLowerCase();
+        for (const [k, v] of Object.entries(map)) {
+          if (k.toLowerCase() === low) return v;
+        }
+        return clean;
+      }
+
+      function getWaHistory() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(WA_HISTORY_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+
+      function pushWaHistory(rawText, count) {
+        const txt = String(rawText || '').trim();
+        if (!txt || txt.length < 4) return;
+        try {
+          const prev = getWaHistory().filter(x => x.text !== txt);
+          prev.unshift({ text: txt, count: count || 1, at: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) });
+          localStorage.setItem(WA_HISTORY_KEY, JSON.stringify(prev.slice(0, 10)));
+        } catch (e) {}
+      }
+
+      function saveLastViewState() {
+        try {
+          localStorage.setItem(LAST_VIEW_KEY, JSON.stringify({
+            activeCategory: state.activeCategory,
+            ordersSubTab: state.ordersSubTab
+          }));
+        } catch (e) {}
+      }
+
+      function restoreLastViewState() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(LAST_VIEW_KEY) || '{}');
+          if (raw.activeCategory === 'private' || raw.activeCategory === 'gos') state.activeCategory = raw.activeCategory;
+          if (raw.ordersSubTab === 'day' || raw.ordersSubTab === 'folders') state.ordersSubTab = raw.ordersSubTab;
+        } catch (e) {}
+      }
+
+      function checkCrossCategoryNumber(orderNum, date, currentCat, excludeId = null) {
+        const n = normalizeOrderNum(orderNum);
+        if (!n) return null;
+        const otherCat = currentCat === 'gos' ? 'private' : 'gos';
+        return state.orders.find(o => (!excludeId || o.id !== excludeId) && getOrderCat(o) === otherCat && o.date === date && normalizeOrderNum(o.orderNumber) === n) || null;
+      }
 
       function getSavedObjects(category) {
         const cat = category === 'private' ? 'private' : 'gos';
@@ -781,11 +1264,39 @@
       }
 
       // --- Cloud & Storage ---
+      function normalizeCloudUrl(raw) {
+        let u = String(raw || '').trim();
+        if (!u) return '';
+        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        u = u.replace(/\/beton_(?:orders|meta)\.json.*$/i, '').replace(/\/+$/, '');
+        return u;
+      }
+
       function getCloudUrl() {
         try {
-          return (localStorage.getItem(CLOUD_URL_KEY) || '').trim().replace(/\/+$/, '');
+          return normalizeCloudUrl(localStorage.getItem(CLOUD_URL_KEY) || '');
         } catch (e) {
           return '';
+        }
+      }
+
+      function setPendingSync(flag) {
+        try {
+          if (flag) localStorage.setItem(PENDING_SYNC_KEY, '1');
+          else localStorage.removeItem(PENDING_SYNC_KEY);
+        } catch (e) {}
+      }
+
+      function hasPendingSync() {
+        try { return localStorage.getItem(PENDING_SYNC_KEY) === '1'; } catch (e) { return false; }
+      }
+
+      function getSavedObjectsRaw() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SAVED_OBJECTS_KEY) || '{}');
+          return (raw && typeof raw === 'object') ? raw : {};
+        } catch (e) {
+          return {};
         }
       }
 
@@ -795,33 +1306,158 @@
         const input = document.getElementById('cloud-url-input');
         const discBtn = document.getElementById('cloud-disconnect-btn');
         const topStatus = document.getElementById('save-status-text');
+        const dot = document.getElementById('header-cloud-dot');
         const url = getCloudUrl();
+        const pending = hasPendingSync();
 
         if (input && !input.value && url) input.value = url;
         if (badge) {
-          badge.textContent = isConnected ? 'Онлайн' : 'Выкл';
-          badge.className = isConnected
-            ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-            : 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-300';
+          badge.textContent = pending ? 'Ожидает сети' : (isConnected ? 'Онлайн' : 'Выкл');
+          badge.className = pending
+            ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30'
+            : isConnected
+              ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+              : 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-300';
+        }
+        if (dot) {
+          dot.className = pending
+            ? 'w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]'
+            : 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#10b981]';
         }
         if (desc) desc.textContent = statusText || (url ? 'Облако подключено' : 'Локальное хранение');
         if (discBtn) discBtn.classList.toggle('hidden', !url);
-        if (topStatus && url && isConnected) topStatus.textContent = 'Облако синхронизировано';
+        if (topStatus && url) {
+          topStatus.textContent = pending ? 'Ожидает сети (сохранено)' : (isConnected ? 'Облако синхронизировано' : statusText || 'Локально');
+        }
       }
 
+      function getDeletedMap() {
+        const now = Date.now();
+        const cutoff = now - 30 * 24 * 60 * 60 * 1000;
+        try {
+          const raw = JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || '{}');
+          if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+            const clean = {};
+            for (const [k, ts] of Object.entries(raw)) {
+              if (Number(ts) > cutoff) clean[k] = Number(ts);
+            }
+            return clean;
+          }
+        } catch (e) {}
+        return {};
+      }
+
+      function markOrderDeleted(id) {
+        if (!id) return;
+        const map = getDeletedMap();
+        map[id] = Date.now();
+        try { localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(map)); } catch (e) {}
+      }
+
+      function mergeDeletedMaps(a, b) {
+        const out = { ...a };
+        for (const [k, ts] of Object.entries(b || {})) {
+          out[k] = Math.max(Number(out[k]) || 0, Number(ts) || 0);
+        }
+        return out;
+      }
+
+      function mergeOrdersLists(localOrders, remoteOrders, deletedMap) {
+        const byId = new Map();
+        const ingest = (list) => {
+          for (const raw of (list || [])) {
+            if (!raw || !raw.id) continue;
+            const o = { ...raw, category: getOrderCat(raw), updatedAt: Number(raw.updatedAt) || 0 };
+            const delTs = Number(deletedMap[o.id]) || 0;
+            if (delTs > o.updatedAt) continue;
+            const existing = byId.get(o.id);
+            if (!existing || o.updatedAt >= existing.updatedAt) {
+              byId.set(o.id, o);
+            }
+          }
+        };
+        ingest(remoteOrders);
+        ingest(localOrders);
+        return Array.from(byId.values());
+      }
+
+      function updateBackupLabel() {
+        const el = document.getElementById('last-backup-desc');
+        if (!el) return;
+        try {
+          const last = localStorage.getItem(LAST_BACKUP_KEY);
+          el.textContent = last ? `Последняя копия: ${last}` : 'Сохранить или восстановить файл .json';
+        } catch (e) {}
+      }
+
+      let isSyncing = false;
       async function pushToCloud() {
         const base = getCloudUrl();
         if (!base || !base.startsWith('https://')) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setPendingSync(true);
+          updateCloudUI('Нет сети — отправится автоматически', false);
+          return;
+        }
+        if (isSyncing) return;
+        isSyncing = true;
         try {
-          const res = await fetch(`${base}/beton_orders.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(state.orders)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          // Pull remote first to merge concurrent changes from other devices
+          const [resRemoteOrders, resRemoteMeta] = await Promise.all([
+            fetch(`${base}/beton_orders.json`).catch(() => null),
+            fetch(`${base}/beton_meta.json`).catch(() => null)
+          ]);
+          let deletedMap = getDeletedMap();
+          if (resRemoteMeta && resRemoteMeta.ok) {
+            const remoteMeta = await resRemoteMeta.json().catch(() => null);
+            if (remoteMeta && typeof remoteMeta === 'object') {
+              if (remoteMeta.deletedIds) deletedMap = mergeDeletedMaps(deletedMap, remoteMeta.deletedIds);
+              if (remoteMeta.driverAliases) {
+                saveDriverAliases({ ...remoteMeta.driverAliases, ...getDriverAliases() });
+              }
+            }
+          }
+          if (resRemoteOrders && resRemoteOrders.ok) {
+            const remoteData = await resRemoteOrders.json().catch(() => null);
+            if (Array.isArray(remoteData)) {
+              const merged = mergeOrdersLists(state.orders, remoteData, deletedMap);
+              if (merged.length !== state.orders.length) {
+                state.orders = merged;
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders)); } catch (e) {}
+                renderAll();
+              } else {
+                state.orders = merged;
+              }
+            }
+          }
+          try { localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(deletedMap)); } catch (e) {}
+
+          const metaPayload = {
+            driverAliases: getDriverAliases(),
+            objectAliases: getObjectAliases(),
+            savedObjects: getSavedObjectsRaw(),
+            deletedIds: deletedMap
+          };
+          const [resOrders] = await Promise.all([
+            fetch(`${base}/beton_orders.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(state.orders)
+            }),
+            fetch(`${base}/beton_meta.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(metaPayload)
+            }).catch(() => null)
+          ]);
+          if (!resOrders.ok) throw new Error('HTTP ' + resOrders.status);
+          setPendingSync(false);
           updateCloudUI('Синхронизировано с облаком', true);
         } catch (e) {
-          updateCloudUI('Ошибка синхронизации с облаком', false);
+          setPendingSync(true);
+          updateCloudUI('Ожидает сети для синхронизации', false);
+        } finally {
+          isSyncing = false;
         }
       }
 
@@ -831,18 +1467,48 @@
           if (!silent) showToast('Укажите корректную https:// ссылку Firebase', 'error');
           return;
         }
+        if (hasPendingSync()) {
+          await pushToCloud();
+        }
         try {
-          const res = await fetch(`${base}/beton_orders.json`);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
+          const [resOrders, resMeta] = await Promise.all([
+            fetch(`${base}/beton_orders.json`),
+            fetch(`${base}/beton_meta.json`).catch(() => null)
+          ]);
+          if (!resOrders.ok) throw new Error('HTTP ' + resOrders.status);
+          const data = await resOrders.json();
+          let deletedMap = getDeletedMap();
+          if (resMeta && resMeta.ok) {
+            const meta = await resMeta.json().catch(() => null);
+            if (meta && typeof meta === 'object') {
+              if (meta.deletedIds) {
+                deletedMap = mergeDeletedMaps(deletedMap, meta.deletedIds);
+                try { localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(deletedMap)); } catch (e) {}
+              }
+              if (meta.driverAliases && typeof meta.driverAliases === 'object') {
+                saveDriverAliases({ ...getDriverAliases(), ...meta.driverAliases });
+              }
+              if (meta.objectAliases && typeof meta.objectAliases === 'object') {
+                saveObjectAliases({ ...getObjectAliases(), ...meta.objectAliases });
+              }
+              if (meta.savedObjects && typeof meta.savedObjects === 'object') {
+                const localObjs = getSavedObjectsRaw();
+                const mergedObjs = {
+                  gos: Array.from(new Set([...(localObjs.gos || []), ...(meta.savedObjects.gos || [])])).slice(0, 15),
+                  private: Array.from(new Set([...(localObjs.private || []), ...(meta.savedObjects.private || [])])).slice(0, 15)
+                };
+                try { localStorage.setItem(SAVED_OBJECTS_KEY, JSON.stringify(mergedObjs)); } catch (e) {}
+              }
+            }
+          }
           if (Array.isArray(data)) {
-            state.orders = data.map(o => ({ ...o, category: getOrderCat(o) }));
+            state.orders = mergeOrdersLists(state.orders, data, deletedMap);
             state.isDemoActive = state.orders.some(o => o.isDemo);
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders)); } catch (e) {}
             autoFixExistingOrders(false);
             renderAll();
-            updateCloudUI(`Загружено из облака: ${data.length} заявок`, true);
-            if (!silent) showToast(`Загружено из облака: ${data.length}`, 'success');
+            updateCloudUI(`Синхронизировано: ${state.orders.length} заявок`, true);
+            if (!silent) showToast(`Синхронизировано: ${state.orders.length}`, 'success');
           } else if (data === null) {
             await pushToCloud();
             updateCloudUI('Облако подключено и готово', true);
@@ -933,7 +1599,7 @@
       }
 
       function createSampleOrders() {
-        const d0 = todayISO;
+        const d0 = getTodayISO();
         return [
           {
             id: uid(),
@@ -1093,15 +1759,15 @@
           }
         }
 
-        let date = fallbackDate || todayISO;
+        let date = fallbackDate || getTodayISO();
         if (/(^|\s)сегодня(?=\s|$)/i.test(working)) {
-          date = todayISO;
+          date = getTodayISO();
           working = working.replace(/(^|\s)сегодня(?=\s|$)/i, ' ');
         } else if (/(^|\s)послезавтра(?=\s|$)/i.test(working)) {
-          date = addDaysISO(todayISO, 2);
+          date = addDaysISO(getTodayISO(), 2);
           working = working.replace(/(^|\s)послезавтра(?=\s|$)/i, ' ');
         } else if (/(^|\s)завтра(?=\s|$)/i.test(working)) {
-          date = addDaysISO(todayISO, 1);
+          date = addDaysISO(getTodayISO(), 1);
           working = working.replace(/(^|\s)завтра(?=\s|$)/i, ' ');
         } else {
           const isoMatch = working.match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -1352,7 +2018,7 @@
                 }
                 headerBuffer = [];
               } else if (!activeCtx) {
-                activeCtx = { date: fallbackDate || todayISO, time: '', destination: fallbackDest || 'Доставка бетона', volume: '', grade: '', contact: '', note: '' };
+                activeCtx = { date: fallbackDate || getTodayISO(), time: '', destination: fallbackDest || 'Доставка бетона', volume: '', grade: '', contact: '', note: '' };
               }
               results.push(parseListItemLine(line, activeCtx));
             } else {
@@ -1368,17 +2034,23 @@
       }
 
       function normalizeOrderNum(val) {
-        return String(val || '').replace(/^№\s*/i, '').trim();
+        return String(val || '').replace(/^№\s*/i, '').replace(/[.]+$/, '').trim();
       }
 
-      function isDuplicateOrder(candidate, cat) {
-        const num = normalizeOrderNum(candidate.orderNumber);
-        if (!num) return false;
-        return state.orders.some(o =>
-          getOrderCat(o) === cat &&
-          o.date === candidate.date &&
-          normalizeOrderNum(o.orderNumber) === num
-        );
+      function getOrderDedupeKey(o, catOverride = null) {
+        const cat = catOverride || getOrderCat(o);
+        const num = normalizeOrderNum(o.orderNumber);
+        if (num) return `${cat}::${o.date || ''}::num::${num}`;
+        const dest = cleanEmojis(o.destination || '').toLowerCase();
+        const drv = cleanEmojis((o.contact || '').split('·')[0]).toLowerCase();
+        const vol = formatVolume(o.volume);
+        const gr = String(o.grade || '').trim().toLowerCase();
+        return `${cat}::${o.date || ''}::nonum::${dest}::${drv}::${vol}::${gr}`;
+      }
+
+      function isDuplicateOrder(candidate, cat, excludeId = null) {
+        const key = getOrderDedupeKey(candidate, cat);
+        return state.orders.some(o => (!excludeId || o.id !== excludeId) && getOrderDedupeKey(o) === key);
       }
 
       
@@ -1391,6 +2063,8 @@
         renderOrdersView();
         renderDriversTable();
         renderReportsDays();
+        renderReportsObjects();
+        renderInvoiceGaps();
         renderGradeFilterOptions();
         renderSearchList();
         updateExportCounts();
@@ -1440,12 +2114,39 @@
 
         document.getElementById('selected-date-title').textContent = formatDisplayDate(state.selectedDate);
         document.getElementById('selected-date-sub').textContent = formatWeekday(state.selectedDate);
-        document.getElementById('jump-date-input').value = state.selectedDate;
 
+        const uniqueDrvCount = new Set(dayOrders.map(o => getDriverCanonicalKey(o.contact)).filter(k => k && k !== 'без водителя')).size;
         document.getElementById('kpi-day-volume').textContent = formatVolume(dayVol);
         document.getElementById('kpi-day-count').textContent = String(dayOrders.length);
+        const drvEl = document.getElementById('kpi-day-drivers');
+        if (drvEl) drvEl.textContent = `· ${uniqueDrvCount} вод.`;
         document.getElementById('kpi-month-label').textContent = MONTH_NAMES[m - 1];
         document.getElementById('kpi-month-volume').textContent = formatVolume(monthVol);
+
+        const gradesStrip = document.getElementById('day-grades-strip');
+        if (gradesStrip) {
+          const byG = new Map();
+          for (const o of dayOrders) {
+            const g = (o.grade || '').trim();
+            if (!g) continue;
+            byG.set(g, (byG.get(g) || 0) + (Number(o.volume) || 0));
+          }
+          if (byG.size > 0) {
+            gradesStrip.classList.remove('hidden');
+            gradesStrip.innerHTML = Array.from(byG.entries()).map(([g, v]) =>
+              `<span class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-slate-200 font-bold shrink-0">${escapeHtml(g)}: <span class="text-amber-300">${formatVolume(v)} м³</span></span>`
+            ).join('');
+          } else {
+            gradesStrip.classList.add('hidden');
+            gradesStrip.innerHTML = '';
+          }
+        }
+
+        const dbStatsEl = document.getElementById('settings-db-stats');
+        if (dbStatsEl) {
+          const allVol = state.orders.reduce((s, o) => s + (Number(o.volume) || 0), 0);
+          dbStatsEl.textContent = `${state.orders.length} заявок · ${formatVolume(allVol)} м³`;
+        }
       }
 
       function renderGradeChipsUI() {
@@ -1465,7 +2166,35 @@
         const q = (state.quickFilter || '').trim().toLowerCase();
 
         const dayOrdersAll = state.orders.filter(o => o.date === state.selectedDate && getOrderCat(o) === cat);
+        const missingNumCount = dayOrdersAll.filter(o => !normalizeOrderNum(o.orderNumber)).length;
+        const missingBtn = document.getElementById('filter-missing-num-btn');
+        if (missingBtn) {
+          if (missingNumCount > 0 || state.onlyMissingNum) {
+            missingBtn.classList.remove('hidden');
+            missingBtn.textContent = `Без №: ${missingNumCount}`;
+            missingBtn.className = state.onlyMissingNum
+              ? 'px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-extrabold'
+              : 'px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold';
+          } else {
+            missingBtn.classList.add('hidden');
+          }
+        }
+        const debtCount = dayOrdersAll.filter(o => /долг/i.test(o.note || '')).length;
+        const debtBtn = document.getElementById('filter-debt-btn');
+        if (debtBtn) {
+          if (debtCount > 0 || state.onlyDebt) {
+            debtBtn.classList.remove('hidden');
+            debtBtn.textContent = `Долг: ${debtCount}`;
+            debtBtn.className = state.onlyDebt
+              ? 'px-2 py-0.5 rounded-md bg-rose-500 text-white font-extrabold'
+              : 'px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold';
+          } else {
+            debtBtn.classList.add('hidden');
+          }
+        }
         const dayOrders = dayOrdersAll.filter(o => {
+          if (state.onlyMissingNum && normalizeOrderNum(o.orderNumber)) return false;
+          if (state.onlyDebt && !/долг/i.test(o.note || '')) return false;
           if (state.gradeFilter && (o.grade || '').trim() !== state.gradeFilter) return false;
           if (q && ![o.orderNumber, o.destination, o.grade, o.contact, o.note].join(' ').toLowerCase().includes(q)) return false;
           return true;
@@ -1480,15 +2209,37 @@
 
         const catLabel = cat === 'gos' ? 'Гос объекты' : 'Частники';
         document.getElementById('folder-banner-meta').textContent = `${catLabel} · ${groups.size} папок · ${dayOrders.length} рейсов`;
-        document.getElementById('toggle-all-folders-btn').textContent = state.allExpanded ? 'Свернуть' : 'Развернуть';
+        document.getElementById('toggle-all-folders-btn').textContent = state.allExpanded ? 'Свернуть все' : 'Раскрыть все';
+
+        const hasActiveFilter = Boolean(q || state.gradeFilter || state.onlyMissingNum || state.onlyDebt);
+        const resetBtn = document.getElementById('reset-main-filters-btn');
+        if (resetBtn) resetBtn.classList.toggle('hidden', !hasActiveFilter);
 
         if (state.ordersSubTab === 'folders') {
           if (dayOrders.length === 0) {
+            let archiveHtml = '';
+            if (q) {
+              const otherMatches = state.orders
+                .filter(o => o.date !== state.selectedDate && [o.orderNumber, o.destination, o.grade, o.contact, o.note].join(' ').toLowerCase().includes(q))
+                .sort((a, b) => b.date.localeCompare(a.date));
+              if (otherMatches.length > 0) {
+                const datesSet = Array.from(new Set(otherMatches.map(o => o.date))).slice(0, 3);
+                archiveHtml = `
+                  <div class="mt-3 pt-3 border-t border-white/10 space-y-2">
+                    <div class="text-xs text-cyan-300 font-bold">Найдено в других датах (${otherMatches.length}):</div>
+                    <div class="flex flex-wrap justify-center gap-1.5">
+                      ${datesSet.map(dt => `<button data-action="jump" data-date="${dt}" type="button" class="px-3 py-1.5 rounded-xl cyan-gradient text-white text-xs font-extrabold">${formatShortRU(dt)} — перейти</button>`).join('')}
+                    </div>
+                  </div>
+                `;
+              }
+            }
             container.innerHTML = `
               <div class="steel-card rounded-2xl p-8 text-center text-slate-400">
-                <i data-lucide="folder-open" class="w-9 h-9 mx-auto mb-2 text-emerald-400/50"></i>
+                <i data-lucide="folder-open" class="w-9 h-9 mx-auto mb-2 text-amber-400/50"></i>
                 <p class="text-sm font-bold text-white">В разделе «${catLabel}» за ${formatDisplayDate(state.selectedDate)} заявок нет</p>
-                <p class="text-xs text-slate-400 mt-1">Нажмите «WhatsApp» внизу справа или иконку буфера вверху.</p>
+                <p class="text-xs text-slate-400 mt-1">Нажмите «+» внизу по центру, чтобы добавить или вставить из WhatsApp.</p>
+                ${archiveHtml}
               </div>
             `;
             return;
@@ -1511,7 +2262,7 @@
             const stripeCls = STRIPE_COLORS[idx % STRIPE_COLORS.length];
 
             const folderEl = document.createElement('div');
-            folderEl.className = `steel-card rounded-2xl overflow-hidden border-l-4 ${stripeCls} transition`;
+            folderEl.className = `steel-card rounded-2xl overflow-hidden border-l-4 ${stripeCls} card-stagger`; folderEl.style.animationDelay = `${Math.min(idx * 35, 180)}ms`;
 
             const headerDiv = document.createElement('div');
             headerDiv.className = 'p-3.5 flex items-start justify-between gap-2';
@@ -1526,9 +2277,12 @@
                   ${drivers ? `<span class="text-slate-400 text-[11px] truncate max-w-[140px]">· ${escapeHtml(drivers)}</span>` : ''}
                 </div>
               </button>
-              <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
+              <div class="flex items-center gap-1 shrink-0 pt-0.5">
                 <button data-action="add-to-folder" data-folder-name="${escapeHtml(dest)}" type="button" class="px-2.5 py-1.5 rounded-xl emerald-gradient text-slate-950 text-[11px] font-extrabold active:scale-95 transition">
                   + Рейс
+                </button>
+                <button data-action="folder-menu" data-folder-name="${escapeHtml(dest)}" type="button" title="Действия с папкой" aria-label="Действия с папкой" class="w-7 h-7 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center">
+                  <i data-lucide="more-vertical" class="w-4 h-4"></i>
                 </button>
                 <button data-action="toggle-folder" data-folder-key="${escapeHtml(folderKey)}" type="button" aria-label="Раскрыть" class="w-7 h-7 rounded-lg text-slate-400 hover:text-white flex items-center justify-center">
                   <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
@@ -1539,7 +2293,7 @@
 
             if (isExpanded) {
               const bodyDiv = document.createElement('div');
-              bodyDiv.className = 'px-3 pb-3 pt-2 border-t border-white/10 bg-black/25 space-y-1.5';
+              bodyDiv.className = 'px-3 pb-3 pt-2 border-t border-white/10 bg-black/25 space-y-1.5 folder-body-enter';
 
               for (const o of items) {
                 const numLabel = o.orderNumber ? `№${escapeHtml(o.orderNumber)}` : '№ —';
@@ -1553,11 +2307,15 @@
                     <div class="min-w-0 text-xs text-slate-200 truncate">
                       <span class="font-semibold">${escapeHtml(o.contact || 'Водитель')}</span>
                       <span class="text-slate-500"> · </span>
-                      <span class="font-bold text-white">${formatVolume(o.volume)} м³</span>
+                      <span class="font-bold ${Number(o.volume) > 0 ? 'text-white' : 'text-rose-400'}">${formatVolume(o.volume)} м³</span>
                       ${o.grade ? `<span class="text-cyan-300 text-[11px] ml-1">${escapeHtml(o.grade)}</span>` : ''}
+                      ${/долг/i.test(o.note || '') ? `<span class="px-1 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold ml-1">Долг</span>` : ''}
                     </div>
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button data-action="duplicate" data-id="${o.id}" type="button" title="Повторить рейс" class="w-7 h-7 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-white/5 flex items-center justify-center">
+                      <i data-lucide="copy-plus" class="w-3.5 h-3.5"></i>
+                    </button>
                     <button data-action="edit" data-id="${o.id}" type="button" title="Редактировать" class="w-7 h-7 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-white/5 flex items-center justify-center">
                       <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     </button>
@@ -1678,7 +2436,12 @@
           d.orders.push(o);
         }
 
-        const rows = Array.from(map.values()).sort((a, b) => b.trips - a.trips || b.volume - a.volume || a.name.localeCompare(b.name, 'ru'));
+        const sortMode = state.driverSort || 'trips';
+        const rows = Array.from(map.values()).sort((a, b) => {
+          if (sortMode === 'volume') return b.volume - a.volume || b.trips - a.trips;
+          if (sortMode === 'name') return a.name.localeCompare(b.name, 'ru');
+          return b.trips - a.trips || b.volume - a.volume || a.name.localeCompare(b.name, 'ru');
+        });
         const totalTrips = filtered.length;
         const totalVol = filtered.reduce((s, o) => s + (Number(o.volume) || 0), 0);
         return { rows, totalTrips, totalVol };
@@ -1698,8 +2461,15 @@
         document.querySelectorAll('button[data-drv-cat]').forEach(btn => {
           const active = btn.dataset.drvCat === cat;
           btn.className = active
-            ? 'py-1.5 rounded-lg text-xs font-extrabold bg-white/15 text-white transition'
-            : 'py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+            ? 'py-1 rounded-lg text-[11px] font-extrabold bg-white/15 text-white transition'
+            : 'py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
+        });
+        const dSort = state.driverSort || 'trips';
+        document.querySelectorAll('button[data-drv-sort]').forEach(btn => {
+          const active = btn.dataset.drvSort === dSort;
+          btn.className = active
+            ? 'py-1 rounded-lg text-[11px] font-extrabold bg-cyan-500/25 text-cyan-300 transition'
+            : 'py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white transition';
         });
 
         const periodText = period === 'day'
@@ -1726,7 +2496,7 @@
             state.selectedDriverKey = null;
           } else {
             listPanel.classList.add('hidden');
-            detailPanel.classList.remove('hidden');
+            detailPanel.classList.remove('hidden', 'drill-enter'); void detailPanel.offsetWidth; detailPanel.classList.add('drill-enter');
 
             const tripWord = drv.trips === 1 ? 'рейс' : drv.trips < 5 ? 'рейса' : 'рейсов';
             const objCount = new Set(drv.orders.map(o => (o.destination || '').trim()).filter(Boolean)).size;
@@ -1746,7 +2516,7 @@
           }
         }
 
-        listPanel.classList.remove('hidden');
+        listPanel.classList.remove('hidden', 'view-enter'); void listPanel.offsetWidth; listPanel.classList.add('view-enter');
         detailPanel.classList.add('hidden');
 
         const listEl = document.getElementById('drivers-cards-list');
@@ -1767,10 +2537,10 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.dataset.driverKey = r.key;
-          btn.className = `w-full text-left steel-card rounded-2xl p-3.5 border-l-4 ${stripeCls} flex items-center justify-between gap-2 hover:bg-white/[0.03] active:scale-[0.99] transition`;
+          btn.className = `w-full text-left steel-card rounded-2xl p-3.5 border-l-4 ${stripeCls} flex items-center justify-between gap-2 hover:bg-white/[0.03] card-stagger`; btn.style.animationDelay = `${Math.min(idx * 30, 180)}ms`;
           btn.innerHTML = `
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center justify-center shrink-0" aria-hidden="true"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h2v-4l-2.5-4H15v8"/><path d="M3 16V9.5L7.5 6l6.5 2.5L13 14l-1 2H3Z"/><path d="M5.5 7.8 11 14"/><circle cx="7" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg></span>
               <span class="text-sm font-extrabold text-white truncate">${escapeHtml(r.name)}</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -1781,6 +2551,89 @@
           `;
           listEl.appendChild(btn);
         });
+      }
+
+      function getMonthlyObjectsSummary(cat) {
+        const [y, m] = state.selectedDate.split('-').map(Number);
+        const monthOrders = getMonthOrders(y, m - 1, cat);
+        const map = new Map();
+        for (const o of monthOrders) {
+          const dest = (o.destination || 'Без адреса').trim();
+          if (!map.has(dest)) map.set(dest, { dest, trips: 0, vol: 0, grades: new Set() });
+          const st = map.get(dest);
+          st.trips += 1;
+          st.vol += Number(o.volume) || 0;
+          if (o.grade) st.grades.add(o.grade.trim());
+        }
+        return Array.from(map.values()).sort((a, b) => b.vol - a.vol || b.trips - a.trips);
+      }
+
+      function renderReportsObjects() {
+        const cat = state.activeCategory;
+        const [y, m] = state.selectedDate.split('-').map(Number);
+        const catLabel = cat === 'gos' ? 'Гос объекты' : 'Частники';
+        document.getElementById('reports-obj-cat-label').textContent = cat === 'gos' ? 'Гос' : 'Частники';
+        document.getElementById('reports-obj-month-name').textContent = `${MONTH_NAMES[m - 1]} ${y}`;
+
+        const rows = getMonthlyObjectsSummary(cat);
+        const totalVol = rows.reduce((s, r) => s + r.vol, 0);
+        document.getElementById('reports-obj-summary-meta').textContent = `${catLabel} · ${rows.length} об. · ${formatVolume(totalVol)} м³`;
+
+        const listEl = document.getElementById('reports-objects-list');
+        listEl.innerHTML = '';
+        if (rows.length === 0) {
+          listEl.innerHTML = '<div class="text-xs text-slate-400 py-2">В этом месяце объектов нет.</div>';
+          return;
+        }
+        for (const r of rows) {
+          const tripWord = r.trips === 1 ? 'рейс' : r.trips < 5 ? 'рейса' : 'рейсов';
+          const div = document.createElement('div');
+          div.className = 'rounded-xl bg-white/[0.03] border border-white/10 p-2.5 flex items-center justify-between gap-2';
+          div.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(r.dest)}</div>
+              <div class="text-[11px] text-slate-400 truncate">${r.trips} ${tripWord}${r.grades.size ? ` · ${escapeHtml(Array.from(r.grades).join(', '))}` : ''}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 text-xs font-black shrink-0">${formatVolume(r.vol)} м³</span>
+          `;
+          listEl.appendChild(div);
+        }
+      }
+
+      function renderInvoiceGaps() {
+        const cat = state.activeCategory;
+        const [y, m] = state.selectedDate.split('-').map(Number);
+        const monthOrders = getMonthOrders(y, m - 1, cat);
+        const nums = Array.from(new Set(
+          monthOrders.map(o => parseInt(normalizeOrderNum(o.orderNumber), 10)).filter(n => !Number.isNaN(n) && n > 0)
+        )).sort((a, b) => a - b);
+
+        const gaps = [];
+        for (let i = 1; i < nums.length; i++) {
+          const diff = nums[i] - nums[i - 1];
+          if (diff > 1 && diff <= 20) {
+            for (let x = nums[i - 1] + 1; x < nums[i]; x++) gaps.push(x);
+          }
+        }
+        const metaEl = document.getElementById('reports-gaps-meta');
+        const listEl = document.getElementById('reports-gaps-list');
+        if (nums.length < 2) {
+          metaEl.textContent = 'Недостаточно номеров за месяц';
+          listEl.innerHTML = '<div class="text-slate-400 py-1">Добавьте минимум 2 рейса с номерами за этот месяц.</div>';
+          return;
+        }
+        if (gaps.length === 0) {
+          metaEl.textContent = 'Пропусков не найдено';
+          listEl.innerHTML = `<div class="text-emerald-300 font-semibold py-1">Серия от №${nums[0]} до №${nums[nums.length - 1]} без пропусков.</div>`;
+        } else {
+          metaEl.textContent = `Пропущено номеров: ${gaps.length}`;
+          listEl.innerHTML = `
+            <div class="text-slate-300 mb-1.5">Возможные пропуски в серии (${MONTH_NAMES[m - 1]}):</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${gaps.slice(0, 40).map(n => `<span class="px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 font-extrabold">№${n}</span>`).join('')}
+            </div>
+          `;
+        }
       }
 
       function renderReportsDays() {
@@ -2105,8 +2958,15 @@
           filenameBase = `beton_${prefix}_${state.selectedDate}`;
         } else {
           items = state.orders.filter(o => getOrderCat(o) === cat);
-          filenameBase = `beton_${prefix}_vse_${todayISO}`;
+          filenameBase = `beton_${prefix}_vse_${getTodayISO()}`;
         }
+        const seenKeys = new Set();
+        items = items.filter(o => {
+          const k = getOrderDedupeKey(o, cat);
+          if (seenKeys.has(k)) return false;
+          seenKeys.add(k);
+          return true;
+        });
         items.sort((a, b) => a.date.localeCompare(b.date) || (Number(a.orderNumber) || 999999) - (Number(b.orderNumber) || 999999));
         return { items, filenameBase };
       }
@@ -2151,6 +3011,38 @@
           ]);
         });
         matrix.push(['', '', 'ИТОГО:', '', `${catTitle}: ${items.length} шт.`, '', Number(totalVol.toFixed(2)), '', '']);
+        const gradeTotals = new Map();
+        for (const o of items) {
+          const g = (o.grade || '').trim() || 'Без марки';
+          const prev = gradeTotals.get(g) || { count: 0, vol: 0 };
+          prev.count += 1;
+          prev.vol += Number(o.volume) || 0;
+          gradeTotals.set(g, prev);
+        }
+        if (gradeTotals.size > 0) {
+          matrix.push(['', '', '', '', '', '', '', '', '']);
+          matrix.push(['', '', 'По маркам:', '', 'Марка', 'Рейсов', 'Объём (м³)', '', '']);
+          for (const [g, st] of gradeTotals.entries()) {
+            matrix.push(['', '', '', '', g, st.count, Number(st.vol.toFixed(2)), '', '']);
+          }
+        }
+        if (scope !== 'day') {
+          const objTotals = new Map();
+          for (const o of items) {
+            const d = (o.destination || 'Без адреса').trim();
+            const prev = objTotals.get(d) || { count: 0, vol: 0 };
+            prev.count += 1;
+            prev.vol += Number(o.volume) || 0;
+            objTotals.set(d, prev);
+          }
+          if (objTotals.size > 0) {
+            matrix.push(['', '', '', '', '', '', '', '', '']);
+            matrix.push(['', '', 'По объектам:', '', 'Объект', 'Рейсов', 'Объём (м³)', '', '']);
+            for (const [d, st] of Array.from(objTotals.entries()).sort((a, b) => b[1].vol - a[1].vol)) {
+              matrix.push(['', '', '', '', d, st.count, Number(st.vol.toFixed(2)), '', '']);
+            }
+          }
+        }
 
         const blob = buildXlsxBlob(matrix, catTitle);
         saveOrShareFile(blob, `${filenameBase}.xlsx`);
@@ -2203,6 +3095,80 @@
       
 
       // --- Modals ---
+      function renderDriverQuickChips() {
+        const wrap = document.getElementById('driver-quick-chips-wrap');
+        const list = document.getElementById('driver-quick-chips');
+        if (!wrap || !list) return;
+        const counts = new Map();
+        for (const o of state.orders) {
+          if (o.isDemo) continue;
+          const nm = normalizeDriverName(o.contact);
+          if (!nm || nm === 'Без водителя') continue;
+          counts.set(nm, (counts.get(nm) || 0) + 1);
+        }
+        const topDrivers = Array.from(counts.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(x => x[0]);
+        if (topDrivers.length === 0) {
+          wrap.classList.add('hidden');
+          list.innerHTML = '';
+          return;
+        }
+        wrap.classList.remove('hidden');
+        list.innerHTML = '';
+        for (const name of topDrivers) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.driverChip = name;
+          btn.className = 'px-2.5 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/20 border border-white/10 text-[11px] font-semibold text-slate-200 truncate max-w-[160px]';
+          btn.textContent = name;
+          list.appendChild(btn);
+        }
+      }
+
+      async function shareWhatsAppSummary(orders, heading) {
+        if (!orders || orders.length === 0) {
+          showToast('Нет рейсов для сводки', 'info');
+          return;
+        }
+        const byDest = new Map();
+        let totalVol = 0;
+        for (const o of orders) {
+          const d = (o.destination || 'Без адреса').trim();
+          const v = Number(o.volume) || 0;
+          totalVol += v;
+          if (!byDest.has(d)) byDest.set(d, { trips: 0, vol: 0, grades: new Set() });
+          const st = byDest.get(d);
+          st.trips += 1;
+          st.vol += v;
+          if (o.grade) st.grades.add(o.grade.trim());
+        }
+        const lines = [heading];
+        for (const [d, st] of byDest.entries()) {
+          const gStr = st.grades.size ? ` (${Array.from(st.grades).join(', ')})` : '';
+          lines.push(`• ${d}${gStr}: ${st.trips} рейс., ${formatVolume(st.vol)} м³`);
+        }
+        lines.push(`ИТОГО: ${orders.length} рейс. · ${formatVolume(totalVol)} м³`);
+        const msg = lines.join('\n');
+        try {
+          if (navigator.share) {
+            await navigator.share({ text: msg });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(msg);
+            showToast('Сводка скопирована для WhatsApp', 'success');
+            return;
+          }
+        } catch (e) {}
+        showToast('Не удалось скопировать сводку', 'error');
+      }
+
       function renderObjectQuickChips(cat) {
         const wrap = document.getElementById('object-quick-chips-wrap');
         const list = document.getElementById('object-quick-chips');
@@ -2268,6 +3234,25 @@
         waInput.value = opts.rawText || '';
         batchBtn.classList.add('hidden');
         batchInfo.textContent = '';
+        state.batchItems = [];
+        const prevWrap = document.getElementById('batch-preview-wrap');
+        if (prevWrap) { prevWrap.classList.add('hidden'); prevWrap.innerHTML = ''; }
+
+        const hintBtn = document.getElementById('next-num-hint-btn');
+        if (hintBtn) {
+          const maxNum = state.orders
+            .filter(o => getOrderCat(o) === modalCat && !o.isDemo)
+            .map(o => parseInt(normalizeOrderNum(o.orderNumber), 10))
+            .filter(n => !Number.isNaN(n) && n > 0 && n < 99999)
+            .reduce((m, n) => Math.max(m, n), 0);
+          if (!opts.id && !opts.orderNumber && maxNum > 0) {
+            hintBtn.textContent = `След. №${maxNum + 1}`;
+            hintBtn.dataset.nextNum = String(maxNum + 1);
+            hintBtn.classList.remove('hidden');
+          } else {
+            hintBtn.classList.add('hidden');
+          }
+        }
 
         if (opts.id) {
           titleEl.textContent = opts.orderNumber ? `Редактировать №${opts.orderNumber}` : 'Редактировать заявку';
@@ -2280,6 +3265,8 @@
           waSection.classList.remove('hidden');
         }
 
+        updateCrossCatWarning();
+        renderDriverQuickChips();
         modal.classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
       }
@@ -2301,21 +3288,53 @@
           return;
         }
 
-        const newItems = items.filter(x => !isDuplicateOrder(x, cat));
-        const dupCount = items.length - newItems.length;
+        const resolved = items.map(x => {
+          const rawDest = (x.destination && x.destination !== 'Доставка бетона') ? x.destination : (fallbackDest || 'Доставка бетона');
+          const dest = resolveObjectAlias(rawDest);
+          const cand = { ...x, destination: dest };
+          const dup = isDuplicateOrder(cand, cat);
+          return { ...cand, _checked: !dup, _isDup: dup };
+        });
+        state.batchItems = resolved;
+        const prevWrap = document.getElementById('batch-preview-wrap');
+        const newItems = resolved.filter(x => !x._isDup);
+        const dupCount = resolved.length - newItems.length;
 
-        if (items.length > 1) {
+        if (resolved.length > 1) {
           const sumVol = newItems.reduce((acc, x) => acc + (Number(x.volume) || 0), 0);
           batchInfo.textContent = dupCount > 0
             ? `Новых: ${newItems.length} (${formatVolume(sumVol)} м³) · дублей: ${dupCount}`
-            : `Найдено: ${items.length} рейсов (${formatVolume(sumVol)} м³)`;
-          batchBtn.textContent = newItems.length > 0 ? `Сохранить новые (${newItems.length})` : 'Все уже в базе';
+            : `Найдено: ${resolved.length} рейсов (${formatVolume(sumVol)} м³)`;
+          batchBtn.textContent = newItems.length > 0 ? `Сохранить выбранные (${newItems.length})` : 'Все уже в базе';
           batchBtn.disabled = newItems.length === 0;
           batchBtn.classList.toggle('opacity-50', newItems.length === 0);
           batchBtn.classList.remove('hidden');
+
+          if (prevWrap) {
+            prevWrap.classList.remove('hidden');
+            prevWrap.innerHTML = resolved.map((it, idx) => {
+              const badVol = !(Number(it.volume) > 0);
+              const drv = (it.contact || '').split('·')[0].trim() || 'Без водителя';
+              return `
+                <label class="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-[11px] ${it._isDup ? 'bg-white/[0.02] opacity-55' : badVol ? 'bg-rose-500/15 border border-rose-500/30' : 'bg-black/35 border border-white/10'} cursor-pointer">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" data-batch-idx="${idx}" ${it._checked ? 'checked' : ''} class="rounded border-white/20 bg-black/40 text-amber-500 shrink-0" />
+                    <span class="font-black text-amber-300 shrink-0">${it.orderNumber ? '№' + escapeHtml(it.orderNumber) : '№—'}</span>
+                    <span class="text-white truncate">${escapeHtml(drv)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${it.grade ? `<span class="text-cyan-300 font-bold">${escapeHtml(it.grade)}</span>` : ''}
+                    <span class="font-extrabold ${badVol ? 'text-rose-400' : 'text-emerald-300'}">${formatVolume(it.volume)} м³</span>
+                    ${it._isDup ? '<span class="text-[10px] text-slate-400">дубль</span>' : ''}
+                  </div>
+                </label>
+              `;
+            }).join('');
+          }
         } else {
           batchInfo.textContent = dupCount > 0 ? 'Эта заявка уже есть в базе' : 'Поля распознаны';
           batchBtn.classList.add('hidden');
+          if (prevWrap) { prevWrap.classList.add('hidden'); prevWrap.innerHTML = ''; }
         }
 
         const parsed = items[0];
@@ -2341,10 +3360,11 @@
         document.getElementById('quick-num-modal').classList.add('hidden');
       }
 
-      function openConfirm(title, message, onOk) {
+      function openConfirm(title, message, onOk, okLabel = 'Удалить') {
         state.pendingConfirm = onOk;
         document.getElementById('confirm-title').textContent = title;
         document.getElementById('confirm-message').textContent = message;
+        document.getElementById('confirm-ok-btn').textContent = okLabel;
         document.getElementById('confirm-modal').classList.remove('hidden');
       }
 
@@ -2353,7 +3373,7 @@
         document.getElementById('confirm-modal').classList.add('hidden');
       }
 
-      function showToast(msg, type = 'info') {
+      function showToast(msg, type = 'info', undoAction = null) {
         const container = document.getElementById('toast-container');
         const el = document.createElement('div');
         const colors = type === 'error'
@@ -2361,10 +3381,23 @@
           : type === 'success'
             ? 'bg-emerald-600 text-white'
             : 'bg-slate-800 border border-white/15 text-white';
-        el.className = `toast-enter px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold text-center ${colors}`;
-        el.textContent = msg;
+        el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center justify-center gap-3 ${colors}`;
+        const span = document.createElement('span');
+        span.textContent = msg;
+        el.appendChild(span);
+        if (typeof undoAction === 'function') {
+          const uBtn = document.createElement('button');
+          uBtn.type = 'button';
+          uBtn.textContent = 'Вернуть';
+          uBtn.className = 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px] shrink-0';
+          uBtn.addEventListener('click', () => {
+            undoAction();
+            el.remove();
+          });
+          el.appendChild(uBtn);
+        }
         container.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
+        setTimeout(() => el.remove(), undoAction ? 5500 : 3000);
       }
 
       function escapeHtml(str) {
@@ -2381,9 +3414,12 @@
         document.getElementById('view-drivers').classList.toggle('hidden', tab !== 'drivers');
         document.getElementById('view-reports').classList.toggle('hidden', tab !== 'reports');
         document.getElementById('view-settings').classList.toggle('hidden', tab !== 'settings');
-        const fabWrap = document.getElementById('fab-wa-wrap');
-        if (fabWrap) fabWrap.classList.toggle('hidden', tab !== 'orders');
-
+        const activeSection = document.getElementById(tab === 'orders' ? 'view-orders' : tab === 'drivers' ? 'view-drivers' : tab === 'reports' ? 'view-reports' : 'view-settings');
+        if (activeSection) {
+          activeSection.classList.remove('view-enter');
+          void activeSection.offsetWidth;
+          activeSection.classList.add('view-enter');
+        }
         const map = {
           orders: document.getElementById('nav-orders-btn'),
           drivers: document.getElementById('nav-drivers-btn'),
@@ -2392,13 +3428,15 @@
         };
         for (const [k, btn] of Object.entries(map)) {
           btn.className = k === tab
-            ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 font-bold'
-            : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-medium';
+            ? 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-amber-400 bg-amber-500/10 font-bold'
+            : 'flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-medium';
         }
 
         if (tab === 'drivers') renderDriversTable();
         if (tab === 'reports') {
           renderReportsDays();
+        renderReportsObjects();
+        renderInvoiceGaps();
           renderSearchList();
           updateExportCounts();
         }
@@ -2407,6 +3445,7 @@
 
       function switchOrdersSubTab(sub) {
         state.ordersSubTab = sub;
+        saveLastViewState();
         document.getElementById('subtab-folders-btn').className = sub === 'folders'
           ? 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold'
           : 'px-2 py-0.5 rounded-md text-slate-400 hover:text-white font-semibold';
@@ -2417,26 +3456,133 @@
         if (window.lucide) window.lucide.createIcons();
       }
 
+      function updateCrossCatWarning() {
+        const box = document.getElementById('cross-cat-warn-box');
+        if (!box) return;
+        const num = document.getElementById('form-number').value.trim();
+        const date = document.getElementById('form-date').value || state.selectedDate;
+        const cat = document.getElementById('form-category').value || 'gos';
+        const id = document.getElementById('form-id').value || null;
+        const hit = checkCrossCategoryNumber(num, date, cat, id);
+        if (hit) {
+          const otherLabel = cat === 'gos' ? 'Частниках' : 'Гос объектах';
+          box.textContent = `Обратите внимание: №${normalizeOrderNum(num)} за эту дату уже есть в ${otherLabel} (${hit.destination}).`;
+          box.classList.remove('hidden');
+        } else {
+          box.classList.add('hidden');
+        }
+      }
+
+      function openMiniCalendar() {
+        state.calMonthDate = (state.selectedDate || getTodayISO()).slice(0, 7);
+        renderMiniCalendar();
+        document.getElementById('mini-cal-modal').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderMiniCalendar() {
+        const [y, m] = state.calMonthDate.split('-').map(Number);
+        document.getElementById('cal-month-title').textContent = `${MONTH_NAMES[m - 1]} ${y}`;
+        const grid = document.getElementById('mini-cal-grid');
+        grid.innerHTML = '';
+
+        const firstDay = new Date(y, m - 1, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const prefix = `${y}-${String(m).padStart(2, '0')}-`;
+        const gosDays = new Set();
+        const privDays = new Set();
+        for (const o of state.orders) {
+          if (!o.date || !o.date.startsWith(prefix)) continue;
+          if (getOrderCat(o) === 'private') privDays.add(o.date);
+          else gosDays.add(o.date);
+        }
+        const today = getTodayISO();
+
+        for (let i = 0; i < startOffset; i++) {
+          grid.appendChild(document.createElement('div'));
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${prefix}${String(d).padStart(2, '0')}`;
+          const isSel = iso === state.selectedDate;
+          const isToday = iso === today;
+          const hasG = gosDays.has(iso);
+          const hasP = privDays.has(iso);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.calDate = iso;
+          btn.className = `h-10 rounded-xl flex flex-col items-center justify-center text-xs font-bold ${isSel ? 'gold-gradient text-slate-950 font-black' : isToday ? 'bg-white/10 border border-amber-400/50 text-white' : 'bg-white/[0.03] hover:bg-white/10 text-slate-200'}`;
+          btn.innerHTML = `
+            <span>${d}</span>
+            <span class="flex items-center gap-0.5 h-1.5 mt-0.5">
+              ${hasG ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-slate-950' : 'bg-amber-400'}"></span>` : ''}
+              ${hasP ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-slate-950' : 'bg-cyan-400'}"></span>` : ''}
+            </span>
+          `;
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderObjectAliasesList() {
+        const list = document.getElementById('obj-dict-list');
+        const map = getObjectAliases();
+        const entries = Object.entries(map);
+        if (entries.length === 0) {
+          list.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">Правил пока нет</div>';
+          return;
+        }
+        list.innerHTML = entries.map(([k, v]) => `
+          <div class="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 truncate"><span class="text-slate-400">${escapeHtml(k)}</span> → <span class="text-white font-bold">${escapeHtml(v)}</span></div>
+            <button type="button" data-del-alias="${escapeHtml(k)}" class="text-rose-400 hover:text-rose-300 shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+        `).join('');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderWaHistoryList() {
+        const list = document.getElementById('wa-hist-list');
+        const hist = getWaHistory();
+        if (hist.length === 0) {
+          list.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">История вставок пока пуста</div>';
+          return;
+        }
+        list.innerHTML = hist.map((item, idx) => `
+          <div class="rounded-xl bg-white/[0.04] border border-white/10 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+              <span>${escapeHtml(item.at)} · ${item.count} рейс.</span>
+              <button type="button" data-wa-reuse="${idx}" class="text-emerald-300 font-bold hover:underline">Вставить снова</button>
+            </div>
+            <div class="text-[11px] text-slate-200 whitespace-pre-line line-clamp-3">${escapeHtml(item.text)}</div>
+          </div>
+        `).join('');
+      }
+
       function bindEvents() {
         document.getElementById('cat-gos-btn').addEventListener('click', () => {
           state.activeCategory = 'gos';
+          saveLastViewState();
           renderAll();
         });
         document.getElementById('cat-private-btn').addEventListener('click', () => {
           state.activeCategory = 'private';
+          saveLastViewState();
           renderAll();
         });
 
-        document.getElementById('quick-sync-btn').addEventListener('click', () => {
-          if (getCloudUrl()) {
-            pullFromCloud(false);
-          } else {
-            switchTab('settings');
-            showToast('Укажите ссылку Firebase в Настройках', 'info');
-          }
+        // Center + Action Sheet
+        document.getElementById('dock-plus-btn').addEventListener('click', () => {
+          document.getElementById('plus-action-sheet').classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
         });
-
-        document.getElementById('quick-paste-btn').addEventListener('click', async () => {
+        document.getElementById('plus-sheet-close-btn').addEventListener('click', () => {
+          document.getElementById('plus-action-sheet').classList.add('hidden');
+        });
+        document.getElementById('plus-action-sheet').addEventListener('click', (e) => {
+          if (e.target.id === 'plus-action-sheet') e.target.classList.add('hidden');
+        });
+        document.getElementById('sheet-paste-clip-btn').addEventListener('click', async () => {
+          document.getElementById('plus-action-sheet').classList.add('hidden');
           openOrderModal({ date: state.selectedDate, category: state.activeCategory });
           try {
             if (navigator.clipboard && navigator.clipboard.readText) {
@@ -2447,6 +3593,54 @@
               }
             }
           } catch (e) {}
+        });
+        document.getElementById('sheet-open-wa-btn').addEventListener('click', () => {
+          document.getElementById('plus-action-sheet').classList.add('hidden');
+          openOrderModal({ date: state.selectedDate, category: state.activeCategory });
+        });
+        document.getElementById('sheet-manual-btn').addEventListener('click', () => {
+          document.getElementById('plus-action-sheet').classList.add('hidden');
+          openOrderModal({ date: state.selectedDate, category: state.activeCategory });
+        });
+        document.getElementById('sheet-share-wa-btn').addEventListener('click', () => {
+          document.getElementById('plus-action-sheet').classList.add('hidden');
+          const cat = state.activeCategory;
+          const catTitle = cat === 'gos' ? 'Гос объекты' : 'Частники';
+          const dayOrders = state.orders.filter(o => o.date === state.selectedDate && getOrderCat(o) === cat);
+          shareWhatsAppSummary(dayOrders, `📦 ${catTitle} · ${formatDisplayDate(state.selectedDate)}`);
+        });
+
+        // Burger Menu
+        document.getElementById('open-burger-btn').addEventListener('click', () => {
+          document.getElementById('burger-menu-modal').classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+        });
+        document.getElementById('burger-close-btn').addEventListener('click', () => {
+          document.getElementById('burger-menu-modal').classList.add('hidden');
+        });
+        document.getElementById('burger-menu-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'burger-menu-modal') e.target.classList.add('hidden');
+        });
+        document.getElementById('burger-sync-btn').addEventListener('click', () => {
+          document.getElementById('burger-menu-modal').classList.add('hidden');
+          if (getCloudUrl()) pullFromCloud(false);
+          else { switchTab('settings'); showToast('Укажите ссылку Firebase в Настройках', 'info'); }
+        });
+        document.getElementById('burger-cal-btn').addEventListener('click', () => {
+          document.getElementById('burger-menu-modal').classList.add('hidden');
+          openMiniCalendar();
+        });
+        document.getElementById('burger-obj-dict-btn').addEventListener('click', () => {
+          document.getElementById('burger-menu-modal').classList.add('hidden');
+          renderObjectAliasesList();
+          document.getElementById('obj-dict-modal').classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+        });
+        document.getElementById('burger-wa-hist-btn').addEventListener('click', () => {
+          document.getElementById('burger-menu-modal').classList.add('hidden');
+          renderWaHistoryList();
+          document.getElementById('wa-hist-modal').classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
         });
 
         document.getElementById('quick-excel-btn').addEventListener('click', () => {
@@ -2471,10 +3665,162 @@
           if (window.lucide) window.lucide.createIcons();
         });
 
-        document.getElementById('quick-filter-input').addEventListener('input', (e) => {
+        const qfInput = document.getElementById('quick-filter-input');
+        const qfClear = document.getElementById('clear-quick-filter-btn');
+        qfInput.addEventListener('input', (e) => {
           state.quickFilter = e.target.value || '';
+          qfClear.classList.toggle('hidden', !state.quickFilter);
           renderOrdersView();
           if (window.lucide) window.lucide.createIcons();
+        });
+        qfInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); qfInput.blur(); }
+        });
+        qfClear.addEventListener('click', () => {
+          qfInput.value = '';
+          state.quickFilter = '';
+          qfClear.classList.add('hidden');
+          renderOrdersView();
+          if (window.lucide) window.lucide.createIcons();
+        });
+
+        const repSearchInput = document.getElementById('search-text');
+        const repSearchClear = document.getElementById('clear-rep-search-btn');
+        repSearchInput.addEventListener('input', () => {
+          repSearchClear.classList.toggle('hidden', !repSearchInput.value);
+        });
+        repSearchInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); repSearchInput.blur(); }
+        });
+        repSearchClear.addEventListener('click', () => {
+          repSearchInput.value = '';
+          repSearchClear.classList.add('hidden');
+          renderSearchList();
+          if (window.lucide) window.lucide.createIcons();
+        });
+
+        document.getElementById('reset-main-filters-btn').addEventListener('click', () => {
+          state.quickFilter = '';
+          state.gradeFilter = '';
+          state.onlyMissingNum = false;
+          state.onlyDebt = false;
+          qfInput.value = '';
+          qfClear.classList.add('hidden');
+          renderAll();
+        });
+
+        document.querySelectorAll('button[data-drv-sort]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.driverSort = btn.dataset.drvSort || 'trips';
+            renderDriversTable();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        document.getElementById('volume-quick-chips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-vol]');
+          if (!btn) return;
+          document.getElementById('form-volume').value = btn.dataset.vol;
+        });
+        document.getElementById('time-now-btn').addEventListener('click', () => {
+          const now = new Date();
+          document.getElementById('form-time').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        });
+        document.getElementById('form-number').addEventListener('input', updateCrossCatWarning);
+        document.getElementById('form-date').addEventListener('change', updateCrossCatWarning);
+
+        // Mini-Calendar
+        document.getElementById('open-mini-cal-btn').addEventListener('click', openMiniCalendar);
+        document.getElementById('cal-close-btn').addEventListener('click', () => document.getElementById('mini-cal-modal').classList.add('hidden'));
+        document.getElementById('mini-cal-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'mini-cal-modal') e.target.classList.add('hidden');
+        });
+        document.getElementById('cal-prev-month-btn').addEventListener('click', () => {
+          const [cy, cm] = state.calMonthDate.split('-').map(Number);
+          const d = new Date(cy, cm - 2, 1);
+          state.calMonthDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          renderMiniCalendar();
+        });
+        document.getElementById('cal-next-month-btn').addEventListener('click', () => {
+          const [cy, cm] = state.calMonthDate.split('-').map(Number);
+          const d = new Date(cy, cm, 1);
+          state.calMonthDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          renderMiniCalendar();
+        });
+        document.getElementById('cal-jump-yest-btn').addEventListener('click', () => {
+          state.selectedDate = addDaysISO(getTodayISO(), -1);
+          document.getElementById('mini-cal-modal').classList.add('hidden');
+          renderAll();
+        });
+        document.getElementById('cal-jump-today-btn').addEventListener('click', () => {
+          state.selectedDate = getTodayISO();
+          document.getElementById('mini-cal-modal').classList.add('hidden');
+          renderAll();
+        });
+        document.getElementById('cal-jump-tom-btn').addEventListener('click', () => {
+          state.selectedDate = addDaysISO(getTodayISO(), 1);
+          document.getElementById('mini-cal-modal').classList.add('hidden');
+          renderAll();
+        });
+        document.getElementById('mini-cal-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-cal-date]');
+          if (!btn) return;
+          state.selectedDate = btn.dataset.calDate;
+          document.getElementById('mini-cal-modal').classList.add('hidden');
+          renderAll();
+        });
+
+        // Object Dictionary Modal
+        document.getElementById('obj-dict-close-btn').addEventListener('click', () => document.getElementById('obj-dict-modal').classList.add('hidden'));
+        document.getElementById('obj-dict-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const from = tidyLabel(document.getElementById('obj-alias-from').value, true);
+          const to = tidyLabel(document.getElementById('obj-alias-to').value, true);
+          if (!from || !to) return;
+          const map = getObjectAliases();
+          map[from] = to;
+          saveObjectAliases(map);
+          document.getElementById('obj-alias-from').value = '';
+          document.getElementById('obj-alias-to').value = '';
+          renderObjectAliasesList();
+          if (getCloudUrl()) pushToCloud();
+          showToast('Правило добавлено', 'success');
+        });
+        document.getElementById('obj-dict-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-del-alias]');
+          if (!btn) return;
+          const map = getObjectAliases();
+          delete map[btn.dataset.delAlias];
+          saveObjectAliases(map);
+          renderObjectAliasesList();
+          if (getCloudUrl()) pushToCloud();
+        });
+
+        // WA History Modal
+        document.getElementById('wa-hist-close-btn').addEventListener('click', () => document.getElementById('wa-hist-modal').classList.add('hidden'));
+        document.getElementById('wa-hist-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-wa-reuse]');
+          if (!btn) return;
+          const hist = getWaHistory();
+          const item = hist[Number(btn.dataset.waReuse)];
+          if (!item) return;
+          document.getElementById('wa-hist-modal').classList.add('hidden');
+          openOrderModal({ date: state.selectedDate, category: state.activeCategory, rawText: item.text });
+          applyParsedToForm(item.text);
+        });
+
+        // Scroll to Top
+        const mainScrollEl = document.querySelector('main');
+        const scrollTopBtn = document.getElementById('scroll-top-btn');
+        const checkScroll = () => {
+          const y = Math.max(window.scrollY || 0, mainScrollEl ? mainScrollEl.scrollTop : 0);
+          scrollTopBtn.classList.toggle('hidden', y < 260);
+        };
+        window.addEventListener('scroll', checkScroll, { passive: true });
+        if (mainScrollEl) mainScrollEl.addEventListener('scroll', checkScroll, { passive: true });
+        scrollTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (mainScrollEl) mainScrollEl.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
         document.getElementById('nav-orders-btn').addEventListener('click', () => switchTab('orders'));
@@ -2591,7 +3937,7 @@
         });
         document.getElementById('nav-reports-btn').addEventListener('click', () => switchTab('reports'));
         document.getElementById('nav-settings-btn').addEventListener('click', () => switchTab('settings'));
-        document.getElementById('open-paste-modal-btn').addEventListener('click', () => openOrderModal({ date: state.selectedDate, category: state.activeCategory }));
+
 
         document.getElementById('subtab-folders-btn').addEventListener('click', () => switchOrdersSubTab('folders'));
         document.getElementById('subtab-day-btn').addEventListener('click', () => switchOrdersSubTab('day'));
@@ -2608,12 +3954,7 @@
           state.selectedDate = todayISO;
           renderAll();
         });
-        document.getElementById('jump-date-input').addEventListener('change', (e) => {
-          if (e.target.value) {
-            state.selectedDate = e.target.value;
-            renderAll();
-          }
-        });
+
 
         document.getElementById('form-cat-gos-btn').addEventListener('click', () => setModalCategory('gos'));
         document.getElementById('form-cat-private-btn').addEventListener('click', () => setModalCategory('private'));
@@ -2661,21 +4002,41 @@
           applyParsedToForm(document.getElementById('modal-wa-text').value);
         });
 
+        document.getElementById('batch-preview-wrap').addEventListener('change', (e) => {
+          const cb = e.target.closest('input[data-batch-idx]');
+          if (!cb) return;
+          const idx = Number(cb.dataset.batchIdx);
+          if (state.batchItems[idx]) state.batchItems[idx]._checked = cb.checked;
+          const checkedCount = state.batchItems.filter(x => x._checked).length;
+          const batchBtn = document.getElementById('modal-batch-save-btn');
+          batchBtn.textContent = checkedCount > 0 ? `Сохранить выбранные (${checkedCount})` : 'Ничего не выбрано';
+          batchBtn.disabled = checkedCount === 0;
+          batchBtn.classList.toggle('opacity-50', checkedCount === 0);
+        });
+
         document.getElementById('modal-batch-save-btn').addEventListener('click', () => {
           const cat = document.getElementById('form-category').value || 'gos';
           const fallbackDest = document.getElementById('form-destination').value.trim();
           const modalDate = document.getElementById('form-date').value || state.selectedDate;
-          const items = parseWhatsAppBatch(document.getElementById('modal-wa-text').value, modalDate, fallbackDest);
-          if (items.length === 0) return;
+          const sourceItems = (state.batchItems && state.batchItems.length > 0)
+            ? state.batchItems.filter(x => x._checked)
+            : parseWhatsAppBatch(document.getElementById('modal-wa-text').value, modalDate, fallbackDest);
+          if (sourceItems.length === 0) return;
 
+          if (state.isSubmittingOrder) return;
+          state.isSubmittingOrder = true;
+          const items = sourceItems;
+          pushWaHistory(document.getElementById('modal-wa-text').value, items.length);
           let added = 0, skipped = 0, sumVol = 0;
+          const nowTs = Date.now();
           for (const p of items) {
-            if (isDuplicateOrder(p, cat)) {
+            const dest = resolveObjectAlias((p.destination && p.destination !== 'Доставка бетона') ? p.destination : (fallbackDest || 'Доставка бетона'));
+            const candidate = { ...p, destination: dest };
+            if (isDuplicateOrder(candidate, cat)) {
               skipped++;
               continue;
             }
             const v = p.volume === '' ? 0 : Number(p.volume);
-            const dest = (p.destination && p.destination !== 'Доставка бетона') ? p.destination : (fallbackDest || 'Доставка бетона');
             sumVol += v;
             added++;
             rememberObject(dest, cat);
@@ -2688,15 +4049,17 @@
               destination: dest,
               volume: v,
               grade: p.grade,
-              contact: p.contact,
+              contact: tidyLabel(p.contact, true),
               note: p.note,
-              rawText: p.rawText
+              rawText: p.rawText,
+              updatedAt: nowTs
             });
           }
 
           state.selectedDate = items[0].date;
           state.activeCategory = cat;
           if (added > 0) saveOrders();
+          state.isSubmittingOrder = false;
           closeOrderModal();
           renderAll();
 
@@ -2711,38 +4074,49 @@
 
         document.getElementById('order-form').addEventListener('submit', (e) => {
           e.preventDefault();
+          if (state.isSubmittingOrder) return;
+          state.isSubmittingOrder = true;
           const id = document.getElementById('form-id').value;
           const cat = document.getElementById('form-category').value || 'gos';
           const orderNumber = document.getElementById('form-number').value.trim();
           const date = document.getElementById('form-date').value;
           const time = document.getElementById('form-time').value.trim();
-          const destination = document.getElementById('form-destination').value.trim();
+          const destination = resolveObjectAlias(document.getElementById('form-destination').value);
           const volume = parseFloat(document.getElementById('form-volume').value) || 0;
           const grade = document.getElementById('form-grade').value.trim();
-          const contact = document.getElementById('form-contact').value.trim();
+          const contact = tidyLabel(document.getElementById('form-contact').value, true);
           const note = document.getElementById('form-note').value.trim();
           const rawText = document.getElementById('modal-wa-text').value.trim();
+          if (rawText) pushWaHistory(rawText, 1);
 
           rememberObject(destination, cat);
 
+          const candidateOrder = { date, orderNumber, destination, contact, volume, grade };
           if (id) {
+            if (isDuplicateOrder(candidateOrder, cat, id)) {
+              state.isSubmittingOrder = false;
+              showToast(orderNumber ? `Заявка №${orderNumber} на эту дату уже есть` : 'Такой же рейс уже есть на эту дату', 'error');
+              return;
+            }
             const idx = state.orders.findIndex(o => o.id === id);
             if (idx !== -1) {
-              state.orders[idx] = { ...state.orders[idx], category: cat, orderNumber, date, time, destination, volume, grade, contact, note, isDemo: false };
+              state.orders[idx] = { ...state.orders[idx], category: cat, orderNumber, date, time, destination, volume, grade, contact, note, isDemo: false, updatedAt: Date.now() };
             }
             showToast('Заявка обновлена', 'success');
           } else {
-            if (isDuplicateOrder({ date, orderNumber }, cat)) {
-              showToast(`Заявка №${orderNumber} на эту дату уже есть`, 'error');
+            if (isDuplicateOrder(candidateOrder, cat)) {
+              state.isSubmittingOrder = false;
+              showToast(orderNumber ? `Заявка №${orderNumber} на эту дату уже есть` : 'Такой же рейс уже есть на эту дату', 'error');
               return;
             }
-            state.orders.push({ id: uid(), category: cat, orderNumber, date, time, destination, volume, grade, contact, note, rawText });
+            state.orders.push({ id: uid(), category: cat, orderNumber, date, time, destination, volume, grade, contact, note, rawText, updatedAt: Date.now() });
             showToast('Заявка сохранена', 'success');
           }
 
           state.selectedDate = date;
           state.activeCategory = cat;
           saveOrders();
+          state.isSubmittingOrder = false;
           closeOrderModal();
           renderAll();
         });
@@ -2753,8 +4127,14 @@
           const newNum = document.getElementById('quick-num-input').value.trim();
           const idx = state.orders.findIndex(o => o.id === id);
           if (idx !== -1) {
+            const target = state.orders[idx];
+            if (newNum && isDuplicateOrder({ ...target, orderNumber: newNum }, getOrderCat(target), id)) {
+              showToast(`Номер №${newNum} уже занят в этот день`, 'error');
+              return;
+            }
             state.orders[idx].orderNumber = newNum;
             state.orders[idx].isDemo = false;
+            state.orders[idx].updatedAt = Date.now();
             saveOrders();
             renderAll();
             showToast(newNum ? `Номер изменён на №${newNum}` : 'Номер очищен', 'success');
@@ -2788,6 +4168,22 @@
             return;
           }
 
+          if (action === 'folder-menu') {
+            const dest = btn.dataset.folderName || '';
+            const cat = state.activeCategory;
+            const folderOrders = state.orders.filter(o => o.date === state.selectedDate && getOrderCat(o) === cat && (o.destination || 'Без адреса').trim() === dest);
+            const sumVol = folderOrders.reduce((s, x) => s + (Number(x.volume) || 0), 0);
+            state.activeFolderMenuDest = dest;
+            document.getElementById('folder-menu-title').textContent = dest;
+            document.getElementById('folder-menu-sub').textContent = `${folderOrders.length} рейс. · ${formatVolume(sumVol)} м³`;
+            document.getElementById('folder-move-cat-label').textContent = cat === 'gos' ? 'Перенести всю папку в «Частники»' : 'Перенести всю папку в «Гос объекты»';
+            document.getElementById('folder-rename-input').value = dest;
+            document.getElementById('folder-rename-all-dates').checked = false;
+            document.getElementById('folder-menu-modal').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+            return;
+          }
+
           if (action === 'jump') {
             state.selectedDate = btn.dataset.date;
             switchTab('orders');
@@ -2799,13 +4195,35 @@
           if (!order) return;
 
           if (action === 'quick-num') openQuickNumModal(order);
+          else if (action === 'duplicate') {
+            openOrderModal({
+              category: getOrderCat(order),
+              date: order.date,
+              time: '',
+              destination: order.destination,
+              volume: order.volume,
+              grade: order.grade,
+              contact: order.contact,
+              note: order.note
+            });
+          }
           else if (action === 'edit') openOrderModal(order);
           else if (action === 'delete') {
             openConfirm('Удалить заявку?', `Удалить заявку «${order.destination}» (${formatVolume(order.volume)} м³)?`, () => {
+              const snapshot = { ...order };
+              markOrderDeleted(order.id);
               state.orders = state.orders.filter(o => o.id !== order.id);
               saveOrders();
               renderAll();
-              showToast('Заявка удалена', 'info');
+              showToast('Заявка удалена', 'info', () => {
+                const delMap = getDeletedMap();
+                delete delMap[snapshot.id];
+                try { localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(delMap)); } catch (e) {}
+                state.orders.push({ ...snapshot, updatedAt: Date.now() });
+                saveOrders();
+                renderAll();
+                showToast('Заявка восстановлена', 'success');
+              });
             });
           }
         }
@@ -2837,8 +4255,124 @@
         document.querySelectorAll('button[data-export-cat]').forEach(btn => {
           btn.addEventListener('click', () => exportToExcel(btn.dataset.exportCat, btn.dataset.exportScope));
         });
-        document.querySelectorAll('button[data-csv-cat]').forEach(btn => {
-          btn.addEventListener('click', () => exportToCsv(btn.dataset.csvCat));
+        document.getElementById('filter-missing-num-btn').addEventListener('click', () => {
+          state.onlyMissingNum = !state.onlyMissingNum;
+          renderOrdersView();
+          if (window.lucide) window.lucide.createIcons();
+        });
+        document.getElementById('filter-debt-btn').addEventListener('click', () => {
+          state.onlyDebt = !state.onlyDebt;
+          renderOrdersView();
+          if (window.lucide) window.lucide.createIcons();
+        });
+        document.getElementById('next-num-hint-btn').addEventListener('click', (e) => {
+          const n = e.currentTarget.dataset.nextNum;
+          if (n) document.getElementById('form-number').value = n;
+        });
+        document.getElementById('payment-quick-chips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-pay-tag]');
+          if (!btn) return;
+          const tag = btn.dataset.payTag;
+          const noteEl = document.getElementById('form-note');
+          const parts = noteEl.value.split(',').map(s => s.trim()).filter(Boolean);
+          const idx = parts.findIndex(p => p.toLowerCase() === tag.toLowerCase());
+          if (idx >= 0) parts.splice(idx, 1);
+          else parts.push(tag);
+          noteEl.value = parts.join(', ');
+        });
+        document.getElementById('export-objects-xlsx-btn').addEventListener('click', () => {
+          const cat = state.activeCategory;
+          const catTitle = cat === 'gos' ? 'Гос' : 'Частники';
+          const [y, m] = state.selectedDate.split('-').map(Number);
+          const rows = getMonthlyObjectsSummary(cat);
+          if (rows.length === 0) {
+            showToast('Нет объектов за этот месяц', 'info');
+            return;
+          }
+          const totalTrips = rows.reduce((s, r) => s + r.trips, 0);
+          const totalVol = rows.reduce((s, r) => s + r.vol, 0);
+          const matrix = [['№', 'Объект', 'Марки бетона', 'Рейсов', 'Объём (м³)']];
+          rows.forEach((r, i) => {
+            matrix.push([i + 1, r.dest, Array.from(r.grades).join(', '), r.trips, Number(r.vol.toFixed(2))]);
+          });
+          matrix.push(['', 'ИТОГО:', `${rows.length} об.`, totalTrips, Number(totalVol.toFixed(2))]);
+          const blob = buildXlsxBlob(matrix, 'Объекты');
+          const fname = `obekty_${cat}_${y}-${String(m).padStart(2, '0')}.xlsx`;
+          saveOrShareFile(blob, fname);
+          showToast(`Файл ${fname} готов`, 'success');
+        });
+        document.getElementById('share-day-wa-btn').addEventListener('click', () => {
+          const cat = state.activeCategory;
+          const catTitle = cat === 'gos' ? 'Гос объекты' : 'Частники';
+          const dayOrders = state.orders.filter(o => o.date === state.selectedDate && getOrderCat(o) === cat);
+          shareWhatsAppSummary(dayOrders, `📦 ${catTitle} · ${formatDisplayDate(state.selectedDate)}`);
+        });
+        document.getElementById('driver-quick-chips').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-driver-chip]');
+          if (!btn) return;
+          document.getElementById('form-contact').value = btn.dataset.driverChip;
+        });
+        document.getElementById('folder-menu-close-btn').addEventListener('click', () => {
+          document.getElementById('folder-menu-modal').classList.add('hidden');
+        });
+        document.getElementById('folder-share-wa-btn').addEventListener('click', () => {
+          const dest = state.activeFolderMenuDest;
+          if (!dest) return;
+          const cat = state.activeCategory;
+          const folderOrders = state.orders.filter(o => o.date === state.selectedDate && getOrderCat(o) === cat && (o.destination || 'Без адреса').trim() === dest);
+          document.getElementById('folder-menu-modal').classList.add('hidden');
+          shareWhatsAppSummary(folderOrders, `📍 ${dest} (${formatDisplayDate(state.selectedDate)})`);
+        });
+        document.getElementById('folder-move-cat-btn').addEventListener('click', () => {
+          const dest = state.activeFolderMenuDest;
+          if (!dest) return;
+          const fromCat = state.activeCategory;
+          const toCat = fromCat === 'gos' ? 'private' : 'gos';
+          let moved = 0;
+          state.orders = state.orders.map(o => {
+            if (o.date === state.selectedDate && getOrderCat(o) === fromCat && (o.destination || 'Без адреса').trim() === dest) {
+              moved++;
+              return { ...o, category: toCat, updatedAt: Date.now() };
+            }
+            return o;
+          });
+          document.getElementById('folder-menu-modal').classList.add('hidden');
+          if (moved > 0) {
+            rememberObject(dest, toCat);
+            saveOrders();
+            state.activeCategory = toCat;
+            renderAll();
+            showToast(`Перенесено рейсов: ${moved} (${toCat === 'gos' ? 'Гос' : 'Частники'})`, 'success');
+          }
+        });
+        document.getElementById('folder-rename-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const oldDest = state.activeFolderMenuDest;
+          const newDest = document.getElementById('folder-rename-input').value.trim();
+          const allDates = document.getElementById('folder-rename-all-dates').checked;
+          if (!oldDest || !newDest || oldDest === newDest) {
+            document.getElementById('folder-menu-modal').classList.add('hidden');
+            return;
+          }
+          const cat = state.activeCategory;
+          let renamed = 0;
+          state.orders = state.orders.map(o => {
+            const matchCat = getOrderCat(o) === cat;
+            const matchDate = allDates || o.date === state.selectedDate;
+            const matchDest = (o.destination || 'Без адреса').trim() === oldDest;
+            if (matchCat && matchDate && matchDest) {
+              renamed++;
+              return { ...o, destination: newDest, updatedAt: Date.now() };
+            }
+            return o;
+          });
+          document.getElementById('folder-menu-modal').classList.add('hidden');
+          if (renamed > 0) {
+            rememberObject(newDest, cat);
+            saveOrders();
+            renderAll();
+            showToast(`Переименовано рейсов: ${renamed}`, 'success');
+          }
         });
 
         document.getElementById('cloud-connect-btn').addEventListener('click', () => {
@@ -2859,13 +4393,58 @@
           showToast('Облако отключено', 'info');
         });
 
+        document.querySelectorAll('button[data-acc-target]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.dataset.accTarget;
+            const body = document.getElementById(targetId);
+            if (!body) return;
+            const willOpen = !body.classList.contains('is-open');
+            body.classList.toggle('is-open', willOpen);
+            const icon = btn.querySelector('[data-acc-icon]');
+            if (icon) icon.classList.toggle('rotate-180', willOpen);
+          });
+        });
         document.getElementById('autofix-grades-btn').addEventListener('click', () => autoFixExistingOrders(true));
+        document.getElementById('dedupe-orders-btn').addEventListener('click', () => {
+          const seen = new Set();
+          const unique = [];
+          let dupCount = 0;
+          for (const o of state.orders) {
+            const k = getOrderDedupeKey(o);
+            if (seen.has(k)) {
+              markOrderDeleted(o.id);
+              dupCount++;
+              continue;
+            }
+            seen.add(k);
+            unique.push(o);
+          }
+          if (dupCount === 0) {
+            showToast('Дублей в базе не найдено', 'info');
+            return;
+          }
+          openConfirm('Удалить старые дубли?', `Найдено повторяющихся рейсов: ${dupCount} шт. Удалить лишние копии из базы и облака?`, () => {
+            state.orders = unique;
+            saveOrders();
+            renderAll();
+            showToast(`Удалено дублей: ${dupCount}`, 'success');
+          });
+        });
 
         document.getElementById('backup-json-btn').addEventListener('click', () => {
-          const jsonText = JSON.stringify(state.orders, null, 2);
+          const payload = {
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            orders: state.orders,
+            driverAliases: getDriverAliases(),
+            objectAliases: getObjectAliases(),
+            savedObjects: getSavedObjectsRaw()
+          };
+          const jsonText = JSON.stringify(payload, null, 2);
           const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8;' });
-          saveOrShareFile(blob, `beton_backup_${todayISO}.json`);
-          showToast('Резервная копия сохранена', 'success');
+          try { localStorage.setItem(LAST_BACKUP_KEY, formatShortRU(getTodayISO())); updateBackupLabel(); } catch (e) {}
+          saveOrShareFile(blob, `beton_backup_${getTodayISO()}.json`);
+          showToast('Полная резервная копия сохранена', 'success');
         });
 
         document.getElementById('restore-json-input').addEventListener('change', (e) => {
@@ -2875,15 +4454,23 @@
           reader.onload = () => {
             try {
               const parsed = JSON.parse(String(reader.result || '[]'));
-              if (!Array.isArray(parsed)) throw new Error('bad');
-              openConfirm('Восстановить базу?', `Заменить текущие заявки данными из файла (${parsed.length} шт.)?`, () => {
-                state.orders = parsed.map(o => ({ ...o, category: getOrderCat(o) }));
+              const ordersArr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.orders) ? parsed.orders : null);
+              if (!ordersArr) throw new Error('bad');
+              openConfirm('Восстановить базу?', `Заменить текущие заявки данными из файла (${ordersArr.length} шт.)?`, () => {
+                state.orders = ordersArr.map(o => ({ ...o, category: getOrderCat(o) }));
+                if (!Array.isArray(parsed)) {
+                  if (parsed.driverAliases && typeof parsed.driverAliases === 'object') saveDriverAliases(parsed.driverAliases);
+                  if (parsed.objectAliases && typeof parsed.objectAliases === 'object') saveObjectAliases(parsed.objectAliases);
+                  if (parsed.savedObjects && typeof parsed.savedObjects === 'object') {
+                    try { localStorage.setItem(SAVED_OBJECTS_KEY, JSON.stringify(parsed.savedObjects)); } catch (err) {}
+                  }
+                }
                 state.isDemoActive = false;
                 try { localStorage.setItem(DEMO_FLAG_KEY, '1'); } catch (err) {}
                 saveOrders();
                 renderAll();
-                showToast('База восстановлена', 'success');
-              });
+                showToast('База и настройки восстановлены', 'success');
+              }, 'Восстановить');
             } catch (err) {
               showToast('Неверный формат файла', 'error');
             }
@@ -2894,9 +4481,12 @@
       }
 
       function init() {
+        restoreLastViewState();
         loadOrders();
         autoFixExistingOrders(false);
         bindEvents();
+        updateBackupLabel();
+        switchOrdersSubTab(state.ordersSubTab);
         renderAll();
         const savedUrl = getCloudUrl();
         if (savedUrl) {
@@ -2905,6 +4495,20 @@
         } else {
           updateCloudUI('Локальное хранение', false);
         }
+        window.addEventListener('online', () => {
+          if (hasPendingSync() && getCloudUrl()) pushToCloud();
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            const nowISO = getTodayISO();
+            if (nowISO !== lastKnownTodayISO) {
+              if (state.selectedDate === lastKnownTodayISO) state.selectedDate = nowISO;
+              lastKnownTodayISO = nowISO;
+              renderAll();
+            }
+            if (hasPendingSync() && getCloudUrl()) pushToCloud();
+          }
+        });
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           navigator.serviceWorker.register('sw.js').catch(() => {});
         }
